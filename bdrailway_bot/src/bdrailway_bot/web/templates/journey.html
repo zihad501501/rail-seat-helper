@@ -1,0 +1,1206 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h3 class="fw-bold mb-1"><i class="bi bi-sliders text-success me-2"></i>Booking & Journey Configuration</h3>
+                <p class="text-muted mb-0">Configure your route, seat preferences, automation rules, and credentials</p>
+            </div>
+            <div>
+                <a href="/" class="btn btn-outline-secondary btn-sm">
+                    <i class="bi bi-arrow-left me-1"></i> Back to Dashboard
+                </a>
+            </div>
+        </div>
+
+        <form method="post" action="/journey" id="configForm">
+            <!-- 1. ACCOUNT & CREDENTIALS -->
+            <div class="card mb-4 shadow-sm">
+                <div class="card-header bg-white d-flex align-items-center justify-content-between">
+                    <span class="text-success fw-bold"><i class="bi bi-person-badge me-2"></i>Railway Account</span>
+                    <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1">
+                        <i class="bi bi-shield-lock-fill me-1"></i>OS Keyring Protected
+                    </span>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="account_username" class="form-label">Railway Mobile Number / Username</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-phone"></i></span>
+                                <input type="text" class="form-control" id="account_username" name="account_username" 
+                                       value="{{ config_data.account.username }}" placeholder="01XXXXXXXXX" required>
+                            </div>
+                            <div class="form-text">Your registered Bangladesh Railway e-ticket account mobile number.</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="new_password" class="form-label">Update Account Password</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-key"></i></span>
+                                <input type="password" class="form-control" id="new_password" name="new_password" 
+                                       placeholder="Leave blank to keep existing password">
+                            </div>
+                            <div class="form-text">Stored safely in Windows Credential Store (never in plain text files).</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. JOURNEY DETAILS -->
+            <div class="card mb-4 shadow-sm">
+                <div class="card-header bg-white text-success fw-bold">
+                    <i class="bi bi-geo-alt me-2"></i>Route & Travel Date
+                </div>
+                <div class="card-body">
+                    <div class="row g-3 mb-3">
+                        <!-- Origin Station -->
+                        <div class="col-md-6">
+                            <label for="from_station" class="form-label">Origin Station (From)</label>
+                            <select class="form-select select-station" id="from_station" name="from_station" required>
+                                <option value="">Select origin station...</option>
+                                {% for st in stations %}
+                                <option value="{{ st.name_en }}" {% if config_data.journey.from_station == st.name_en %}selected{% endif %}>
+                                    {{ st.name_en }} ({{ st.code }} - {{ st.name_bn }})
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <!-- Destination Station -->
+                        <div class="col-md-6">
+                            <label for="to_station" class="form-label">Destination Station (To)</label>
+                            <select class="form-select select-station" id="to_station" name="to_station" required>
+                                <option value="">Select destination station...</option>
+                                {% for st in stations %}
+                                <option value="{{ st.name_en }}" {% if config_data.journey.to_station == st.name_en %}selected{% endif %}>
+                                    {{ st.name_en }} ({{ st.code }} - {{ st.name_bn }})
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="row g-3">
+                        <!-- Date Picker (Journey Date) -->
+                        <div class="col-md-6">
+                            <label for="date" class="form-label d-flex justify-content-between align-items-center">
+                                <span><i class="bi bi-calendar3 text-success me-1"></i>Date of Journey</span>
+                                <span id="dateBadge" class="badge bg-success-subtle text-success border border-success-subtle">
+                                    <i class="bi bi-clock me-1"></i>{{ config_data.journey.date }}
+                                </span>
+                            </label>
+                            <input type="date" class="form-control fw-bold" id="date" name="date" 
+                                   value="{{ config_data.journey.date }}" min="{{ today_str }}" onchange="updateDateDisplay()" required>
+                            
+                            <!-- Date quick preset buttons -->
+                            <div class="d-flex flex-wrap gap-1 mt-2">
+                                <button type="button" class="btn btn-sm btn-outline-success" onclick="setDateOffset(0)">Today</button>
+                                <button type="button" class="btn btn-sm btn-outline-success" onclick="setDateOffset(1)">Tomorrow</button>
+                                <button type="button" class="btn btn-sm btn-outline-secondary" onclick="setDateOffset(2)">+2 Days</button>
+                                <button type="button" class="btn btn-sm btn-outline-secondary" onclick="setDateOffset(3)">+3 Days</button>
+                                <button type="button" class="btn btn-sm btn-outline-secondary" onclick="setDateOffset(5)">+5 Days</button>
+                                <button type="button" class="btn btn-sm btn-outline-secondary" onclick="setDateOffset(7)">+7 Days</button>
+                                <button type="button" class="btn btn-sm btn-outline-secondary" onclick="setDateOffset(10)">+10 Days</button>
+                            </div>
+                            <div class="form-text">Bangladesh Railway tickets can be booked up to 10 days in advance (at 8:00 AM BD Time).</div>
+                        </div>
+
+                        <!-- Passenger / Ticket Count (Min: 1, Max: 4) -->
+                        <div class="col-md-6">
+                            <label class="form-label d-flex justify-content-between align-items-center">
+                                <span><i class="bi bi-ticket-perforated-fill text-success me-1"></i>How Many Tickets to Book?</span>
+                                <span class="badge bg-secondary-subtle text-secondary border">Min: 1 &bull; Max: 4</span>
+                            </label>
+                            
+                            <!-- 1 to 4 Quick Selection Pills -->
+                            <div class="btn-group w-100 mb-2" role="group" aria-label="Ticket quantity selection">
+                                {% for n in [1, 2, 3, 4] %}
+                                <input type="radio" class="btn-check" name="ticket_radio" id="ticket_radio_{{ n }}" 
+                                       value="{{ n }}" {% if config_data.journey.passengers.count == n %}checked{% endif %}
+                                       onchange="setTicketCount({{ n }})">
+                                <label class="btn btn-outline-success fw-bold py-2" for="ticket_radio_{{ n }}">
+                                    {{ n }} {% if n == 1 %}Ticket{% else %}Tickets{% endif %}
+                                </label>
+                                {% endfor %}
+                            </div>
+
+                            <!-- Stepper Input (Synchronized) -->
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="input-group" style="max-width: 170px;">
+                                    <button class="btn btn-outline-secondary" type="button" onclick="decrementPassengers()" title="Decrease ticket count">
+                                        <i class="bi bi-dash-lg"></i>
+                                    </button>
+                                    <input type="number" class="form-control text-center fw-bold fs-6" id="passengers_count" 
+                                           name="passengers_count" min="1" max="4" 
+                                           value="{{ config_data.journey.passengers.count }}" required readonly>
+                                    <button class="btn btn-outline-secondary" type="button" onclick="incrementPassengers()" title="Increase ticket count">
+                                        <i class="bi bi-plus-lg"></i>
+                                    </button>
+                                </div>
+                                <span class="small text-muted">
+                                    <i class="bi bi-info-circle me-1"></i>Maximum 4 tickets per user as per Bangladesh Railway rule
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. PREFERENCES & TRAIN SELECTION -->
+            <div class="card mb-4 shadow-sm">
+                <div class="card-header bg-white text-success fw-bold">
+                    <i class="bi bi-star me-2"></i>Class & Train Priorities
+                </div>
+                <div class="card-body">
+                    <!-- 3A. CHOOSE TRAVEL CLASS (আসন শ্রেণি নির্বাচন) -->
+                    <div class="mb-4">
+                        <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
+                            <div>
+                                <label class="form-label mb-0 fw-bold fs-6">
+                                    <i class="bi bi-award-fill text-success me-1"></i>Choose Travel Class (আসন শ্রেণি নির্বাচন)
+                                </label>
+                                <div class="small text-muted">Select all acceptable classes. The bot prioritizes top-tier classes and falls back if unavailable.</div>
+                            </div>
+                            <div class="d-flex flex-wrap gap-1">
+                                <button type="button" class="btn btn-sm btn-outline-primary" onclick="selectClasses(['SNIGDHA', 'AC_B', 'AC_S'])">
+                                    <i class="bi bi-snow me-1"></i>AC Only
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline-success" onclick="selectClasses(['SNIGDHA', 'S_CHAIR', 'F_CHAIR'])">
+                                    <i class="bi bi-person-workspace me-1"></i>Chairs Only
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline-secondary" onclick="selectClasses(['S_CHAIR', 'SHOVAN', 'SHULOV'])">
+                                    <i class="bi bi-wallet2 me-1"></i>Non-AC
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline-success" onclick="selectAllClasses()">
+                                    <i class="bi bi-check-all me-1"></i>All
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline-danger" onclick="clearAllClasses()">
+                                    <i class="bi bi-x me-1"></i>Clear
+                                </button>
+                            </div>
+                        </div>
+
+                        {% set bd_classes = [
+                            ('SNIGDHA', 'Snigdha (স্নিগ্ধা)', 'AC Chair Car', 'Air-conditioned chair with 2x2 luxury reclining seats & tray tables.', 'bg-primary text-white', 'bi-snow'),
+                            ('S_CHAIR', 'Shovan Chair (শোভন চেয়ার)', 'Non-AC Chair', 'Popular 2x3 comfortable padded chair car. Best budget choice.', 'bg-success text-white', 'bi-person-badge'),
+                            ('AC_B', 'AC Berth (এসি বার্থ)', 'AC Sleeping Cabin', 'Full sleeping sleeper berth in air-conditioned lockable cabin.', 'bg-info text-dark', 'bi-moon-stars-fill'),
+                            ('AC_S', 'AC Seat (এসি সিট)', 'AC Cabin Sitting', 'Comfortable daytime sitting seats inside AC cabin compartments.', 'bg-primary-subtle text-primary border', 'bi-brightness-high-fill'),
+                            ('F_BERTH', 'First Class Berth (প্রথম শ্রেণি বার্থ)', 'First Class Sleeper', 'Dedicated non-AC sleeper berths inside first-class private cabins.', 'bg-dark text-white', 'bi-shield-shaded'),
+                            ('F_SEAT', 'First Class Seat (প্রথম শ্রেণি সিট)', 'First Class Cabin Seat', 'Private cabin sitting seats in non-AC first-class compartments.', 'bg-secondary text-white', 'bi-person-check-fill'),
+                            ('F_CHAIR', 'First Class Chair (প্রথম শ্রেণি চেয়ার)', 'First Class Chair Car', 'Spacious non-AC first-class seating with wide legroom.', 'bg-success-subtle text-success border', 'bi-person-workspace'),
+                            ('SHOVAN', 'Shovan (সাধারণ শোভন)', 'Non-AC Regular', 'Standard non-AC cushioned bench seating for economical travel.', 'bg-light text-dark border', 'bi-ticket-detailed'),
+                            ('SHULOV', 'Shulov (সুলভ শ্রেণি)', 'Economy Seating', 'Most affordable general passenger seating on mail/intercity routes.', 'bg-light text-secondary border', 'bi-tag-fill')
+                        ] %}
+
+                        <div class="row g-2">
+                            {% for cls_code, cls_name, cls_tag, cls_desc, cls_badge_color, cls_icon in bd_classes %}
+                            <div class="col-md-4">
+                                <div class="p-3 border rounded-3 h-100 class-select-card {% if cls_code in config_data.preferences.classes %}border-success bg-success-subtle border-2 text-success-emphasis fw-bold{% else %}bg-light text-dark{% endif %}"
+                                     id="class_card_{{ cls_code }}"
+                                     style="cursor: pointer; transition: all 0.15s ease;"
+                                     onclick="toggleIndividualClass('{{ cls_code }}')">
+                                    <div class="d-flex justify-content-between align-items-start mb-2">
+                                        <div class="form-check m-0">
+                                            <input class="form-check-input class-checkbox" type="checkbox" name="classes" 
+                                                   id="class_{{ cls_code }}" value="{{ cls_code }}"
+                                                   {% if cls_code in config_data.preferences.classes %}checked{% endif %}
+                                                   onclick="event.stopPropagation(); updateClassCardState('{{ cls_code }}');">
+                                            <label class="form-check-label fw-bold text-dark ms-1" for="class_{{ cls_code }}" onclick="event.stopPropagation();">
+                                                <i class="bi {{ cls_icon }} me-1 text-success"></i>{{ cls_name }}
+                                            </label>
+                                        </div>
+                                        <span class="badge {{ cls_badge_color }} small" style="font-size: 0.7rem;">{{ cls_tag }}</span>
+                                    </div>
+                                    <div class="small text-muted ps-4" style="font-size: 0.78rem;">{{ cls_desc }}</div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        <div class="form-text mt-2"><i class="bi bi-info-circle me-1"></i>Select multiple classes to give the bot fallback options if your first-preference class is full.</div>
+                    </div>
+
+                    <!-- 3B. PREFERRED TRAIN SELECTION -->
+                    <div class="mb-4">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <label class="form-label mb-0">
+                                <i class="bi bi-train-front-fill text-success me-1"></i>Select Preferred Trains
+                            </label>
+                            <div class="d-flex gap-2">
+                                <button type="button" class="btn btn-sm btn-outline-success" onclick="selectAllTrains()">
+                                    <i class="bi bi-check-all me-1"></i>Select All
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline-secondary" onclick="clearAllTrains()">
+                                    <i class="bi bi-x me-1"></i>Clear
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Selected Trains Chip Bar -->
+                        <div class="p-2 bg-light rounded-3 border mb-3 min-vh-25" id="selectedTrainsBar">
+                            <span class="small text-muted d-block mb-1" id="noTrainsSelectedMsg">
+                                {% if not config_data.preferences.preferred_trains %}
+                                    <i class="bi bi-info-circle me-1"></i>No specific trains selected. The bot will check <strong>All Available Trains</strong> on this route.
+                                {% else %}
+                                    Selected Trains (Click &times; to remove):
+                                {% endif %}
+                            </span>
+                            <div class="d-flex flex-wrap gap-1" id="selectedChipsContainer">
+                                {% for t in config_data.preferences.preferred_trains %}
+                                <span class="badge bg-success text-white py-2 px-3 rounded-pill d-flex align-items-center gap-2">
+                                    <i class="bi bi-train-front"></i> {{ t }}
+                                    <button type="button" class="btn-close btn-close-white" style="font-size: 0.65rem;" 
+                                            onclick='removeTrain({{ t|tojson }})' aria-label="Remove"></button>
+                                </span>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <!-- Hidden input holding comma separated list for form submission -->
+                        <input type="hidden" id="preferred_trains_text" name="preferred_trains_text" 
+                               value="{{ config_data.preferences.preferred_trains | join(', ') }}">
+
+                        <!-- Train Search & Filter Bar -->
+                        <div class="row g-2 mb-2">
+                            <div class="col-md-7">
+                                <div class="input-group input-group-sm">
+                                    <span class="input-group-text"><i class="bi bi-search"></i></span>
+                                    <input type="text" class="form-control" id="trainSearchInput" 
+                                           placeholder="Search train by name or number (e.g. Subarna, 701, Sonar Bangla)..." 
+                                           oninput="filterTrains()">
+                                </div>
+                            </div>
+                            <div class="col-md-5">
+                                <select class="form-select form-select-sm" id="routeFilter" onchange="filterTrains()">
+                                    <option value="">All Train Routes</option>
+                                    <option value="Chattogram">Dhaka - Chattogram</option>
+                                    <option value="Cox's Bazar">Dhaka - Cox's Bazar</option>
+                                    <option value="Sylhet">Dhaka - Sylhet</option>
+                                    <option value="Rajshahi">Dhaka - Rajshahi</option>
+                                    <option value="Khulna">Dhaka - Khulna / Benapole</option>
+                                    <option value="Panchagarh">Dhaka - Rangpur / Panchagarh</option>
+                                    <option value="Dewanganj">Dhaka - Mymensingh / Dewanganj</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Interactive Train Directory Grid -->
+                        <div class="border rounded-3 p-2 bg-white" style="max-height: 260px; overflow-y: auto;" id="trainsGrid">
+                            <div class="row g-2">
+                                {% for train in popular_trains %}
+                                <div class="col-md-6 train-card-item" data-name="{{ train.name }}" data-bn="{{ train.name_bn }}" 
+                                     data-number="{{ train.number }}" data-route="{{ train.route }}">
+                                    <div class="p-2 border rounded-2 d-flex align-items-center justify-content-between train-toggle-card 
+                                                {% if train.name in config_data.preferences.preferred_trains %}border-success bg-success-subtle text-success-emphasis fw-bold{% else %}bg-light text-dark{% endif %}"
+                                         style="cursor: pointer; transition: all 0.15s ease;"
+                                         onclick='toggleTrain({{ train.name|tojson }})'>
+                                        <div>
+                                            <div class="fw-semibold small">
+                                                <i class="bi bi-train-front me-1"></i>{{ train.name }}
+                                                <span class="text-muted fw-normal">({{ train.number }})</span>
+                                            </div>
+                                            <small class="text-muted d-block" style="font-size: 0.75rem;">
+                                                {{ train.name_bn }} &bull; {{ train.route }}
+                                            </small>
+                                        </div>
+                                        <div>
+                                            <span class="badge {% if train.name in config_data.preferences.preferred_trains %}bg-success{% else %}bg-secondary-subtle text-secondary border{% endif %} train-badge-status" id="badge_{{ loop.index }}">
+                                                {% if train.name in config_data.preferences.preferred_trains %}Selected{% else %}+ Add{% endif %}
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        <div class="form-text mt-1">Click any train to toggle it. You can select multiple trains to broaden your booking chances.</div>
+                    </div>
+
+                    <!-- Departure Window & Max Price -->
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Preferred Departure Window (Start & End Time)</label>
+                            <div class="input-group">
+                                <span class="input-group-text">From</span>
+                                <input type="time" class="form-control" name="departure_start" 
+                                       value="{{ config_data.selection.preferred_departure_window.start if config_data.selection.preferred_departure_window else '06:00' }}">
+                                <span class="input-group-text">To</span>
+                                <input type="time" class="form-control" name="departure_end" 
+                                       value="{{ config_data.selection.preferred_departure_window.end if config_data.selection.preferred_departure_window else '23:59' }}">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="max_price" class="form-label">Max Price Limit (৳ BDT, Optional)</label>
+                            <input type="number" class="form-control" id="max_price" name="max_price" 
+                                   value="{{ config_data.selection.max_price if config_data.selection.max_price else '' }}" 
+                                   placeholder="Leave blank for no limit">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4. COACH & SEAT SELECTION PREFERENCES -->
+            <div class="card mb-4 shadow-sm">
+                <div class="card-header bg-white text-success fw-bold d-flex justify-content-between align-items-center">
+                    <span><i class="bi bi-grid-3x3-gap-fill me-2"></i>Coach & Seat Selection Preferences</span>
+                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle">
+                        <i class="bi bi-hand-index-thumb me-1"></i>Server Authoritative
+                    </span>
+                </div>
+                <div class="card-body">
+                    <!-- 4A. SEAT TYPE SELECTION (সিটের ধরণ নির্বাচন) -->
+                    <div class="mb-4">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <div>
+                                <label class="form-label mb-0 fw-bold fs-6">
+                                    <i class="bi bi-person-wheelchair text-success me-1"></i>Seat Type Selection (সিটের ধরণ নির্বাচন)
+                                </label>
+                                <div class="small text-muted">Choose your desired seat placement or sleeping berth configuration.</div>
+                            </div>
+                            <span class="badge bg-success-subtle text-success border border-success-subtle">
+                                <i class="bi bi-sliders me-1"></i>Server Preference
+                            </span>
+                        </div>
+
+                        {% set seat_types = [
+                            ('ANY', 'Any Seat Type', 'যেকোনো সিট', 'bi-shuffle', 'bg-secondary-subtle text-secondary', 'Highest Availability', 'Fastest booking chance. The bot instantly claims whichever seat first appears.'),
+                            ('WINDOW', 'Window Seat', 'জানালা সংলগ্ন সিট', 'bi-border-outer', 'bg-primary-subtle text-primary', 'Scenic & Airy', 'Window-side seats with open view, natural daylight, and wall armrest.'),
+                            ('AISLE', 'Aisle Seat', 'আইল / করিডোর সিট', 'bi-layout-sidebar', 'bg-info-subtle text-dark', 'Easy Legroom', 'Direct hallway access, extra leg freedom, and quick movement to coach exit.'),
+                            ('LOWER_BERTH', 'Lower Berth', 'নিচ বার্থ (স্লিপার)', 'bi-arrow-down-square-fill', 'bg-success-subtle text-success', 'Comfort Sleeper', 'Bottom sleeping bed in cabin coach. Zero climbing, easiest for families & elders.'),
+                            ('UPPER_BERTH', 'Upper Berth', 'উপর বার্থ (স্লিপার)', 'bi-arrow-up-square-fill', 'bg-warning-subtle text-dark', 'Quiet & Private', 'Top sleeper bed in cabin coach. Complete privacy, peaceful and undisturbed sleep.'),
+                            ('CABIN', 'Full Cabin', 'কেবিন কম্পার্টমেন্ট', 'bi-door-closed-fill', 'bg-danger-subtle text-danger', 'Family Privacy', 'Full closed compartment (2-berth coupe or 4-berth cabin) for private family travel.')
+                        ] %}
+
+                        <div class="row g-2">
+                            {% for st_code, st_en, st_bn, st_icon, st_badge, st_tag, st_desc in seat_types %}
+                            <div class="col-md-4">
+                                <input type="radio" class="btn-check seat-type-radio" name="seat_type" id="seat_type_{{ st_code }}" 
+                                       value="{{ st_code }}" {% if (config_data.selection.seat_type or config_data.preferences.seat_type or 'ANY') == st_code %}checked{% endif %}
+                                       onchange="updateSeatTypeCards()">
+                                <label class="p-3 border rounded-3 h-100 d-block seat-type-card {% if (config_data.selection.seat_type or config_data.preferences.seat_type or 'ANY') == st_code %}border-success bg-success-subtle border-2 text-success-emphasis fw-bold{% else %}bg-light text-dark{% endif %}" 
+                                       for="seat_type_{{ st_code }}" id="card_seat_type_{{ st_code }}"
+                                       style="cursor: pointer; transition: all 0.15s ease;">
+                                    <div class="d-flex justify-content-between align-items-center mb-1">
+                                        <div class="fw-bold small">
+                                            <i class="bi {{ st_icon }} text-success me-1"></i>{{ st_en }}
+                                            <small class="text-muted fw-normal d-block" style="font-size: 0.72rem;">{{ st_bn }}</small>
+                                        </div>
+                                        <span class="badge {{ st_badge }}" style="font-size: 0.7rem;">{{ st_tag }}</span>
+                                    </div>
+                                    <div class="small text-muted" style="font-size: 0.76rem;">{{ st_desc }}</div>
+                                </label>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <!-- 4B. COACH & POSITION PREFERENCES -->
+                    <div class="row g-3 mb-4">
+                        <!-- Preferred Coach -->
+                        <div class="col-md-6">
+                            <label for="preferred_coach" class="form-label fw-bold">
+                                <i class="bi bi-train-front text-success me-1"></i>Preferred Coach (কোচ নির্বাচন)
+                            </label>
+                            <select class="form-select" id="preferred_coach" name="preferred_coach">
+                                <option value="" {% if not config_data.selection.preferred_coach %}selected{% endif %}>
+                                    Any Coach (যেকোনো কোচ - Recommended for highest booking speed)
+                                </option>
+                                {% set coaches = [
+                                    ('KA', 'KA (ক)'), ('KHA', 'KHA (খ)'), ('GA', 'GA (গ)'), ('GHA', 'GHA (ঘ)'),
+                                    ('UMA', 'UMA (ঙ)'), ('CHA', 'CHA (চ)'), ('CHHA', 'CHHA (ছ)'), ('JA', 'JA (জ)'),
+                                    ('JHA', 'JHA (ঝ)'), ('TA', 'TA (ট)'), ('THA', 'THA (ঠ)'), ('DA', 'DA (ড)')
+                                ] %}
+                                {% for code, label in coaches %}
+                                <option value="{{ code }}" {% if config_data.selection.preferred_coach == code %}selected{% endif %}>
+                                    Coach {{ label }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                            <div class="form-text">Choose a specific coach or leave as 'Any Coach' for maximum availability.</div>
+                        </div>
+
+                        <!-- Seat Position Preference (Window vs Aisle) -->
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">
+                                <i class="bi bi-aspect-ratio text-success me-1"></i>Seat Position Preference
+                            </label>
+                            <div class="d-flex gap-2">
+                                {% set seat_pos = [
+                                    ('ANY', 'Any Seat', 'bi-shuffle'),
+                                    ('WINDOW', 'Window (জানালা)', 'bi-border-outer'),
+                                    ('AISLE', 'Aisle (আইল)', 'bi-layout-sidebar')
+                                ] %}
+                                {% for pos_code, pos_label, pos_icon in seat_pos %}
+                                <input type="radio" class="btn-check" name="seat_preference" id="seat_pos_{{ pos_code }}" 
+                                       value="{{ pos_code }}" {% if (config_data.selection.seat_preference or 'ANY') == pos_code %}checked{% endif %}>
+                                <label class="btn btn-outline-success flex-fill py-2 text-center" for="seat_pos_{{ pos_code }}">
+                                    <i class="bi {{ pos_icon }} me-1"></i> {{ pos_label }}
+                                </label>
+                                {% endfor %}
+                            </div>
+                            <div class="form-text">Prioritizes window or aisle when allocating seats in chair cars.</div>
+                        </div>
+                    </div>
+
+                    <!-- Specific Preferred Seat Numbers & Live Chips -->
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <label for="preferred_seats_text" class="form-label mb-0 fw-bold">
+                                <i class="bi bi-hash text-success me-1"></i>Desired Seat Selection (পছন্দের আসন)
+                            </label>
+                            <span class="badge bg-primary-subtle text-primary border border-primary-subtle" id="seatSelectionCountBadge">
+                                0 / {{ config_data.journey.passengers.count }} Seats Selected
+                            </span>
+                        </div>
+                        <input type="text" class="form-control fw-bold text-success" id="preferred_seats_text" name="preferred_seats_text" 
+                               value="{{ config_data.preferences.preferred_seats | join(', ') if config_data.preferences.preferred_seats else '' }}" 
+                               placeholder="e.g. KA-12, KA-13 (Select directly from the map below or type here)"
+                               oninput="syncSeatsFromInput()">
+                        <div class="form-text">Click unbooked seats on the map below or type comma-separated numbers (e.g. <code>KA-12, KA-13</code>). Maximum allowed equals your ticket count.</div>
+                    </div>
+
+                    <!-- Selected Seats Chips Bar -->
+                    <div class="p-2 bg-light rounded-3 border mb-3 d-flex align-items-center justify-content-between flex-wrap gap-2">
+                        <div class="d-flex align-items-center gap-2 flex-wrap" id="selectedSeatsContainer">
+                            <span class="text-muted small" id="noSeatsSelectedMsg"><i class="bi bi-info-circle me-1"></i>No seats selected yet. Click on any unbooked seat below.</span>
+                        </div>
+                        <div class="d-flex gap-1">
+                            <button type="button" class="btn btn-sm btn-outline-primary" onclick="quickPickWindowSeats()" title="Automatically select available window seats">
+                                <i class="bi bi-border-outer me-1"></i>Pick Window
+                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-success" onclick="quickPickTogetherSeats()" title="Automatically select adjacent seats together">
+                                <i class="bi bi-people me-1"></i>Pick Together
+                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary" onclick="clearSeatSelection()" title="Clear seat selection">
+                                <i class="bi bi-x me-1"></i>Clear
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 4C. INTERACTIVE COACH SEAT MAP (ইন্টারেক্টিভ কোচ সিট ম্যাপ) -->
+                    <div class="border rounded-4 p-3 bg-white shadow-sm">
+                        <!-- Coach Map Header & Legend -->
+                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 pb-3 mb-3 border-bottom">
+                            <div>
+                                <h6 class="fw-bold mb-0 text-dark d-flex align-items-center gap-2">
+                                    <i class="bi bi-grid-3x3-gap-fill text-success fs-5"></i>
+                                    Interactive Coach Seat Map
+                                    <span class="badge bg-success" id="coachDisplayBadge">Coach {{ config_data.selection.preferred_coach or 'KA' }}</span>
+                                </h6>
+                                <small class="text-muted">Real-time layout showing booked (occupied) and unbooked (available) seats.</small>
+                            </div>
+
+                            <!-- Legend -->
+                            <div class="d-flex align-items-center gap-3 small">
+                                <span class="d-flex align-items-center gap-1">
+                                    <span class="d-inline-block rounded-2 border border-success bg-success-subtle" style="width: 18px; height: 18px;"></span>
+                                    <span class="text-success fw-bold">Unbooked (খালি)</span>
+                                </span>
+                                <span class="d-flex align-items-center gap-1">
+                                    <span class="d-inline-block rounded-2 border border-danger bg-danger-subtle" style="width: 18px; height: 18px;"></span>
+                                    <span class="text-danger fw-bold">Booked (বুকড)</span>
+                                </span>
+                                <span class="d-flex align-items-center gap-1">
+                                    <span class="d-inline-block rounded-2 border border-primary bg-primary" style="width: 18px; height: 18px;"></span>
+                                    <span class="text-primary fw-bold">Selected (পছন্দ)</span>
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Train Coach Physical Layout Container -->
+                        <div class="coach-train-body mx-auto p-3 rounded-4 bg-light border border-2 border-secondary-subtle" style="max-width: 580px;">
+                            <!-- Direction of Train (Front Engine) -->
+                            <div class="text-center py-2 mb-3 bg-dark text-white rounded-3 small fw-bold d-flex justify-content-center align-items-center gap-2 shadow-sm">
+                                <i class="bi bi-arrow-up-circle-fill text-warning"></i>
+                                <span>FRONT / ENGINE DIRECTION (ইঞ্জিন প্রান্ত)</span>
+                                <i class="bi bi-arrow-up-circle-fill text-warning"></i>
+                            </div>
+
+                            <!-- Column Headers: Window - Aisle - Window -->
+                            <div class="d-flex justify-content-between align-items-center px-2 py-1 mb-2 text-muted fw-bold small border-bottom">
+                                <div style="width: 44%;" class="d-flex justify-content-around">
+                                    <span><i class="bi bi-border-outer me-1 text-primary"></i>Window (A)</span>
+                                    <span>Aisle (B)</span>
+                                </div>
+                                <div style="width: 12%;" class="text-center text-secondary">
+                                    <small><i class="bi bi-arrow-down-up"></i> Aisle</small>
+                                </div>
+                                <div style="width: 44%;" class="d-flex justify-content-around">
+                                    <span>Aisle (C)</span>
+                                    <span><i class="bi bi-border-outer me-1 text-primary"></i>Window (D)</span>
+                                </div>
+                            </div>
+
+                            <!-- Seat Grid Rows (Dynamically populated by JavaScript) -->
+                            <div id="coachSeatGrid" class="d-flex flex-column gap-2 py-2">
+                                <div class="text-center py-4 text-muted">
+                                    <div class="spinner-border spinner-border-sm text-success me-2" role="status"></div>
+                                    Loading coach seat layout...
+                                </div>
+                            </div>
+
+                            <!-- Direction of Train (Rear Exit) -->
+                            <div class="text-center py-1 mt-3 bg-secondary-subtle text-secondary rounded-3 small border">
+                                <i class="bi bi-door-closed me-1"></i> REAR ENTRANCE / EXIT (পেছনের দরজা)
+                            </div>
+                        </div>
+
+                        <div class="small text-muted text-center mt-3">
+                            <i class="bi bi-info-circle text-primary me-1"></i>
+                            Seats marked in green (unbooked) can be clicked to reserve. Maximum selections allowed is capped at your ticket count (<strong><span id="ticketCountNotice">{{ config_data.journey.passengers.count }}</span> tickets</strong>).
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4. AUTOMATION & RATE LIMITING -->
+            <div class="card mb-4 shadow-sm">
+                <div class="card-header bg-white text-success fw-bold">
+                    <i class="bi bi-cpu me-2"></i>Automation & Rate Limit Politeness
+                </div>
+                <div class="card-body">
+                    <div class="row g-3 align-items-center">
+                        <div class="col-md-6">
+                            <label for="poll_interval_seconds" class="form-label">
+                                Watcher Check Interval: <span id="intervalDisplay" class="badge bg-primary fs-6">{{ config_data.automation.poll_interval_seconds }}s</span>
+                            </label>
+                            <input type="range" class="form-range" id="poll_interval_seconds" name="poll_interval_seconds" 
+                                   min="15" max="120" step="5" value="{{ config_data.automation.poll_interval_seconds }}"
+                                   oninput="document.getElementById('intervalDisplay').innerText = this.value + 's'">
+                            <div class="form-text">Safe interval between availability checks (minimum 15s to respect rate limits).</div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-check form-switch mb-2">
+                                <input class="form-check-input" type="checkbox" id="allow_any_train" name="allow_any_train" 
+                                       {% if config_data.selection.allow_any_train %}checked{% endif %}>
+                                <label class="form-check-label fw-bold" for="allow_any_train">
+                                    Allow Any Train
+                                </label>
+                                <div class="form-text">If preferred trains are sold out, book any train with matching class.</div>
+                            </div>
+
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="monitoring_enabled" name="monitoring_enabled" 
+                                       {% if config_data.automation.monitoring_enabled %}checked{% endif %}>
+                                <label class="form-check-label fw-bold" for="monitoring_enabled">
+                                    Continuous Monitoring Enabled
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 5. PAYMENT CHECKPOINT & AUTOMATIC BROWSER REDIRECT -->
+            <div class="card mb-4 shadow-sm border-start border-4 border-success">
+                <div class="card-header bg-white text-success fw-bold d-flex justify-content-between align-items-center">
+                    <span><i class="bi bi-box-arrow-up-right me-2"></i>Payment Checkpoint & Automatic Browser Redirect</span>
+                    <span class="badge bg-success-subtle text-success border border-success-subtle">
+                        <i class="bi bi-lightning-charge-fill me-1"></i>Auto-Redirect
+                    </span>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3 align-items-center">
+                        <div class="col-md-6">
+                            <div class="form-check form-switch mb-2">
+                                <input class="form-check-input" type="checkbox" id="auto_open_browser" name="auto_open_browser" 
+                                       {% if config_data.human_checkpoint.auto_open_browser is not defined or config_data.human_checkpoint.auto_open_browser %}checked{% endif %}>
+                                <label class="form-check-label fw-bold" for="auto_open_browser">
+                                    <i class="bi bi-window-fullscreen text-success me-1"></i>Automatically Open Payment in Browser
+                                </label>
+                            </div>
+                            <div class="small text-muted">
+                                When a seat watch reaches payment, open the checkout page in your browser.
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="payment_browser" class="form-label fw-bold small">
+                                <i class="bi bi-browser-chrome text-success me-1"></i>Redirect Browser
+                            </label>
+                            <select class="form-select" id="payment_browser" name="payment_browser">
+                                {% set cur_b = (config_data.human_checkpoint.payment_browser or 'default')|lower %}
+                                <option value="default" {% if cur_b == 'default' %}selected{% endif %}>
+                                    🌐 System Default Browser (Recommended - Uses your default Chrome, Edge, Brave, etc.)
+                                </option>
+                                <option value="chrome" {% if cur_b == 'chrome' %}selected{% endif %}>
+                                    Google Chrome
+                                </option>
+                                <option value="edge" {% if cur_b in ['edge', 'msedge'] %}selected{% endif %}>
+                                    Microsoft Edge
+                                </option>
+                                <option value="brave" {% if cur_b == 'brave' %}selected{% endif %}>
+                                    Brave Browser
+                                </option>
+                                <option value="firefox" {% if cur_b == 'firefox' %}selected{% endif %}>
+                                    Mozilla Firefox
+                                </option>
+                            </select>
+                            <div class="form-text">Choose which browser should open the payment checkout page.</div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- SAVE BUTTON BAR -->
+            <div class="d-flex justify-content-between align-items-center mb-5">
+                <a href="/" class="btn btn-outline-secondary px-4 py-2">
+                    <i class="bi bi-x-circle me-1"></i> Cancel
+                </a>
+                <button type="submit" class="btn btn-bd-green btn-lg px-5 py-2">
+                    <i class="bi bi-floppy2-fill me-2"></i> Save Configuration
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Update date display with weekday
+    function updateDateDisplay() {
+        const val = document.getElementById('date').value;
+        if (!val) return;
+        const parts = val.split('-');
+        if (parts.length === 3) {
+            const d = new Date(parts[0], parts[1] - 1, parts[2]);
+            const options = { weekday: 'long', year: 'numeric', month: 'short', day: 'numeric' };
+            const formatted = d.toLocaleDateString('en-US', options);
+            const badge = document.getElementById('dateBadge');
+            if (badge) {
+                badge.innerHTML = `<i class="bi bi-calendar-check me-1"></i>${formatted}`;
+            }
+        }
+    }
+
+    // Quick date offset
+    function setDateOffset(days) {
+        const d = new Date();
+        d.setDate(d.getDate() + days);
+        const yyyy = d.getFullYear();
+        const mm = String(d.getMonth() + 1).padStart(2, '0');
+        const dd = String(d.getDate()).padStart(2, '0');
+        document.getElementById('date').value = `${yyyy}-${mm}-${dd}`;
+        updateDateDisplay();
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        updateDateDisplay();
+    });
+
+    // Ticket quantity handlers (Min: 1, Max: 4)
+    function setTicketCount(n) {
+        n = Math.max(1, Math.min(4, parseInt(n) || 1));
+        document.getElementById('passengers_count').value = n;
+        const radio = document.getElementById('ticket_radio_' + n);
+        if (radio) radio.checked = true;
+        if (typeof onTicketCountChanged === 'function') {
+            onTicketCountChanged(n);
+        }
+    }
+
+    function incrementPassengers() {
+        const el = document.getElementById('passengers_count');
+        let val = parseInt(el.value) || 1;
+        if (val < 4) {
+            setTicketCount(val + 1);
+        }
+    }
+
+    function decrementPassengers() {
+        const el = document.getElementById('passengers_count');
+        let val = parseInt(el.value) || 1;
+        if (val > 1) {
+            setTicketCount(val - 1);
+        }
+    }
+
+    // --- CLASS SELECTION HANDLERS ---
+    function updateClassCardState(clsCode) {
+        const cb = document.getElementById('class_' + clsCode);
+        const card = document.getElementById('class_card_' + clsCode);
+        if (!cb || !card) return;
+        if (cb.checked) {
+            card.classList.remove('bg-light', 'text-dark');
+            card.classList.add('border-success', 'bg-success-subtle', 'border-2', 'text-success-emphasis', 'fw-bold');
+        } else {
+            card.classList.remove('border-success', 'bg-success-subtle', 'border-2', 'text-success-emphasis', 'fw-bold');
+            card.classList.add('bg-light', 'text-dark');
+        }
+    }
+
+    function toggleIndividualClass(clsCode) {
+        const cb = document.getElementById('class_' + clsCode);
+        if (!cb) return;
+        cb.checked = !cb.checked;
+        updateClassCardState(clsCode);
+    }
+
+    function selectClasses(classList) {
+        document.querySelectorAll('.class-checkbox').forEach(cb => {
+            cb.checked = classList.includes(cb.value);
+            updateClassCardState(cb.value);
+        });
+    }
+
+    function selectAllClasses() {
+        document.querySelectorAll('.class-checkbox').forEach(cb => {
+            cb.checked = true;
+            updateClassCardState(cb.value);
+        });
+    }
+
+    function clearAllClasses() {
+        document.querySelectorAll('.class-checkbox').forEach(cb => {
+            cb.checked = false;
+            updateClassCardState(cb.value);
+        });
+    }
+
+    // --- SEAT TYPE SELECTION HANDLERS ---
+    function updateSeatTypeCards() {
+        document.querySelectorAll('.seat-type-radio').forEach(radio => {
+            const card = document.getElementById('card_seat_type_' + radio.value);
+            if (!card) return;
+            if (radio.checked) {
+                card.classList.remove('bg-light', 'text-dark');
+                card.classList.add('border-success', 'bg-success-subtle', 'border-2', 'text-success-emphasis', 'fw-bold');
+            } else {
+                card.classList.remove('border-success', 'bg-success-subtle', 'border-2', 'text-success-emphasis', 'fw-bold');
+                card.classList.add('bg-light', 'text-dark');
+            }
+        });
+    }
+
+    // --- TRAIN SELECTION HANDLERS ---
+    function getSelectedTrains() {
+        const raw = document.getElementById('preferred_trains_text').value;
+        return raw.split(',').map(s => s.trim()).filter(s => s.length > 0);
+    }
+
+    function updateTrainsUI(selectedList) {
+        // Update hidden input
+        document.getElementById('preferred_trains_text').value = selectedList.join(', ');
+
+        // Update selected chips container
+        const container = document.getElementById('selectedChipsContainer');
+        const msg = document.getElementById('noTrainsSelectedMsg');
+
+        if (selectedList.length === 0) {
+            msg.innerHTML = '<i class="bi bi-info-circle me-1"></i>No specific trains selected. The bot will check <strong>All Available Trains</strong> on this route.';
+            container.innerHTML = '';
+        } else {
+            msg.innerHTML = `Selected Trains (<strong>${selectedList.length}</strong> train${selectedList.length > 1 ? 's' : ''} &bull; Click &times; to remove):`;
+            container.innerHTML = selectedList.map(t => {
+                const escaped = t.replace(/'/g, "\\'");
+                return `<span class="badge bg-success text-white py-2 px-3 rounded-pill d-flex align-items-center gap-2">
+                    <i class="bi bi-train-front"></i> ${t}
+                    <button type="button" class="btn-close btn-close-white" style="font-size: 0.65rem;" 
+                            onclick="removeTrain('${escaped}')" aria-label="Remove"></button>
+                </span>`;
+            }).join('');
+        }
+
+        // Update cards highlight and badges in directory grid
+        document.querySelectorAll('.train-card-item').forEach(card => {
+            const name = card.getAttribute('data-name');
+            const innerCard = card.querySelector('.train-toggle-card');
+            const badge = card.querySelector('.train-badge-status');
+            if (selectedList.includes(name)) {
+                innerCard.classList.remove('bg-light', 'text-dark');
+                innerCard.classList.add('border-success', 'bg-success-subtle', 'text-success-emphasis', 'fw-bold');
+                if (badge) {
+                    badge.className = 'badge bg-success train-badge-status';
+                    badge.innerHTML = '<i class="bi bi-check2"></i> Selected';
+                }
+            } else {
+                innerCard.classList.remove('border-success', 'bg-success-subtle', 'text-success-emphasis', 'fw-bold');
+                innerCard.classList.add('bg-light', 'text-dark');
+                if (badge) {
+                    badge.className = 'badge bg-secondary-subtle text-secondary border train-badge-status';
+                    badge.innerHTML = '+ Add';
+                }
+            }
+        });
+    }
+
+    function toggleTrain(trainName) {
+        let list = getSelectedTrains();
+        const idx = list.indexOf(trainName);
+        if (idx >= 0) {
+            list.splice(idx, 1);
+        } else {
+            list.push(trainName);
+        }
+        updateTrainsUI(list);
+    }
+
+    function removeTrain(trainName) {
+        let list = getSelectedTrains();
+        list = list.filter(t => t !== trainName);
+        updateTrainsUI(list);
+    }
+
+    function selectAllTrains() {
+        const list = [];
+        document.querySelectorAll('.train-card-item').forEach(card => {
+            // Only select currently visible trains if filtered
+            if (card.style.display !== 'none') {
+                const name = card.getAttribute('data-name');
+                if (name && !list.includes(name)) {
+                    list.push(name);
+                }
+            }
+        });
+        // Merge with existing
+        const current = getSelectedTrains();
+        const combined = Array.from(new Set([...current, ...list]));
+        updateTrainsUI(combined);
+    }
+
+    function clearAllTrains() {
+        updateTrainsUI([]);
+    }
+
+    function filterTrains() {
+        const searchVal = (document.getElementById('trainSearchInput').value || '').toLowerCase().trim();
+        const routeVal = (document.getElementById('routeFilter').value || '').toLowerCase().trim();
+
+        document.querySelectorAll('.train-card-item').forEach(card => {
+            const name = (card.getAttribute('data-name') || '').toLowerCase();
+            const bn = (card.getAttribute('data-bn') || '').toLowerCase();
+            const num = (card.getAttribute('data-number') || '').toLowerCase();
+            const route = (card.getAttribute('data-route') || '').toLowerCase();
+
+            const matchesSearch = !searchVal || name.includes(searchVal) || bn.includes(searchVal) || num.includes(searchVal) || route.includes(searchVal);
+            const matchesRoute = !routeVal || route.includes(routeVal);
+
+            if (matchesSearch && matchesRoute) {
+                card.style.display = '';
+            } else {
+                card.style.display = 'none';
+            }
+        });
+    }
+
+    // ==========================================
+    // 5. INTERACTIVE COACH SEAT MAP LOGIC
+    // ==========================================
+    let currentCoachSeats = [];
+    let selectedSeats = new Set();
+
+    function getTicketCountLimit() {
+        const val = parseInt(document.getElementById('passengers_count').value) || 1;
+        return Math.max(1, Math.min(4, val));
+    }
+
+    function onTicketCountChanged(newCount) {
+        const notice = document.getElementById('ticketCountNotice');
+        if (notice) notice.innerText = newCount;
+        
+        // Trim selected seats if newCount is smaller than current selections
+        if (selectedSeats.size > newCount) {
+            const arr = Array.from(selectedSeats).slice(0, newCount);
+            selectedSeats = new Set(arr);
+        }
+        updateSeatsUI();
+    }
+
+    async function loadCoachSeatMap(coach) {
+        if (!coach) {
+            const selectEl = document.getElementById('preferred_coach');
+            coach = selectEl ? (selectEl.value || 'KA') : 'KA';
+        }
+        coach = coach.toUpperCase().trim();
+        const badge = document.getElementById('coachDisplayBadge');
+        if (badge) badge.innerText = `Coach ${coach}`;
+
+        const grid = document.getElementById('coachSeatGrid');
+        if (!grid) return;
+
+        grid.innerHTML = `<div class="text-center py-4 text-muted">
+            <div class="spinner-border spinner-border-sm text-success me-2" role="status"></div>
+            Loading Coach ${coach} seat layout...
+        </div>`;
+
+        try {
+            const res = await fetch(`/api/coach-seats?coach=${encodeURIComponent(coach)}`);
+            if (!res.ok) throw new Error("Could not load seats");
+            const data = await res.json();
+            currentCoachSeats = data.seats || [];
+            renderCoachSeats(currentCoachSeats);
+        } catch (e) {
+            // Fallback layout generation if network offline
+            generateFallbackSeats(coach);
+        }
+    }
+
+    function generateFallbackSeats(coach) {
+        const seats = [];
+        const booked = new Set([1, 3, 5, 8, 10, 15, 17, 20, 22, 24, 27, 29, 31, 35, 38]);
+        for (let r = 1; r <= 10; r++) {
+            ['A', 'B', 'C', 'D'].forEach((col, idx) => {
+                const num = (r - 1) * 4 + idx + 1;
+                const seatNum = `${coach}-${num < 10 ? '0' + num : num}`;
+                seats.push({
+                    seat_number: seatNum,
+                    coach: coach,
+                    is_available: !booked.has(num),
+                    seat_type: (col === 'A' || col === 'D') ? 'WINDOW' : 'AISLE',
+                    row: r,
+                    column: col
+                });
+            });
+        }
+        currentCoachSeats = seats;
+        renderCoachSeats(seats);
+    }
+
+    function renderCoachSeats(seats) {
+        const grid = document.getElementById('coachSeatGrid');
+        if (!grid) return;
+
+        // Group by row
+        const rows = {};
+        seats.forEach(s => {
+            rows[s.row] = rows[s.row] || {};
+            rows[s.row][s.column] = s;
+        });
+
+        let html = '';
+        Object.keys(rows).sort((a, b) => parseInt(a) - parseInt(b)).forEach(rowNum => {
+            const r = rows[rowNum];
+            const seatA = r['A'] || {};
+            const seatB = r['B'] || {};
+            const seatC = r['C'] || {};
+            const seatD = r['D'] || {};
+
+            html += `<div class="d-flex align-items-center justify-content-between p-1 bg-white rounded-3 border shadow-xs mb-1">
+                <!-- Left Pair: Window A + Aisle B -->
+                <div style="width: 44%;" class="d-flex gap-2 justify-content-around">
+                    ${renderSingleSeatBox(seatA)}
+                    ${renderSingleSeatBox(seatB)}
+                </div>
+
+                <!-- Aisle Corridor Number -->
+                <div style="width: 12%;" class="text-center">
+                    <span class="badge bg-light text-secondary border small" style="font-size: 0.65rem;">Row ${rowNum}</span>
+                </div>
+
+                <!-- Right Pair: Aisle C + Window D -->
+                <div style="width: 44%;" class="d-flex gap-2 justify-content-around">
+                    ${renderSingleSeatBox(seatC)}
+                    ${renderSingleSeatBox(seatD)}
+                </div>
+            </div>`;
+        });
+
+        grid.innerHTML = html;
+        updateSeatsUI();
+    }
+
+    function renderSingleSeatBox(seat) {
+        if (!seat || !seat.seat_number) return '';
+        const isSelected = selectedSeats.has(seat.seat_number);
+        const isAvailable = seat.is_available;
+        const isWindow = (seat.column === 'A' || seat.column === 'D');
+        const icon = isWindow ? 'bi-border-outer' : 'bi-layout-sidebar';
+        const typeLabel = isWindow ? 'WIN' : 'AISLE';
+
+        let btnClass = '';
+        let badgeText = '';
+        let badgeClass = '';
+        let titleAttr = '';
+
+        if (!isAvailable) {
+            btnClass = 'btn-seat-booked bg-danger-subtle text-danger border border-danger-subtle opacity-75';
+            badgeText = 'Booked';
+            badgeClass = 'bg-danger text-white';
+            titleAttr = `${seat.seat_number} is already booked by another passenger.`;
+        } else if (isSelected) {
+            btnClass = 'btn-seat-selected bg-primary text-white border border-primary shadow-sm';
+            badgeText = 'Selected';
+            badgeClass = 'bg-white text-primary fw-bold';
+            titleAttr = `Selected desired seat: ${seat.seat_number}`;
+        } else {
+            btnClass = 'btn-seat-available bg-white text-dark border border-success hover-shadow';
+            badgeText = 'Open';
+            badgeClass = 'bg-success-subtle text-success';
+            titleAttr = `Click to choose ${seat.seat_number} (${isWindow ? 'Window' : 'Aisle'})`;
+        }
+
+        const escapedSeat = seat.seat_number.replace(/'/g, "\\'");
+
+        return `<button type="button" 
+            class="btn p-1 d-flex flex-column align-items-center justify-content-center rounded-2 seat-cell-btn ${btnClass}"
+            style="width: 48%; min-height: 48px; transition: all 0.15s ease;"
+            id="seat_btn_${seat.seat_number}"
+            title="${titleAttr}"
+            data-seat="${seat.seat_number}"
+            data-window="${isWindow}"
+            data-available="${isAvailable}"
+            onclick="toggleSeatSelect('${escapedSeat}', ${isAvailable})">
+            <div class="d-flex align-items-center gap-1">
+                <i class="bi ${icon}" style="font-size: 0.75rem;"></i>
+                <span class="fw-bold" style="font-size: 0.8rem;">${seat.seat_number}</span>
+            </div>
+            <span class="badge ${badgeClass} mt-1" style="font-size: 0.58rem; padding: 1px 4px;">
+                ${isSelected ? '✓ Choice' : badgeText}
+            </span>
+        </button>`;
+    }
+
+    function toggleSeatSelect(seatNumber, isAvailable) {
+        if (!isAvailable) {
+            alert(`Seat ${seatNumber} is already booked by another passenger. Please choose an unbooked seat (marked in green).`);
+            return;
+        }
+
+        const maxAllowed = getTicketCountLimit();
+        if (selectedSeats.has(seatNumber)) {
+            selectedSeats.delete(seatNumber);
+        } else {
+            if (selectedSeats.size >= maxAllowed) {
+                // Remove the oldest seat to make room
+                const firstSeat = selectedSeats.values().next().value;
+                selectedSeats.delete(firstSeat);
+            }
+            selectedSeats.add(seatNumber);
+        }
+        updateSeatsUI();
+    }
+
+    function updateSeatsUI() {
+        const maxAllowed = getTicketCountLimit();
+        const inputEl = document.getElementById('preferred_seats_text');
+        const countBadge = document.getElementById('seatSelectionCountBadge');
+        const container = document.getElementById('selectedSeatsContainer');
+
+        const seatList = Array.from(selectedSeats);
+        if (inputEl) {
+            inputEl.value = seatList.join(', ');
+        }
+        if (countBadge) {
+            countBadge.innerText = `${seatList.length} / ${maxAllowed} Seats Selected`;
+        }
+
+        if (container) {
+            if (seatList.length === 0) {
+                container.innerHTML = `<span class="text-muted small" id="noSeatsSelectedMsg"><i class="bi bi-info-circle me-1"></i>No seats selected yet. Click on any unbooked seat below.</span>`;
+            } else {
+                container.innerHTML = seatList.map(s => {
+                    const esc = s.replace(/'/g, "\\'");
+                    return `<span class="badge bg-primary text-white py-2 px-3 rounded-pill d-flex align-items-center gap-2 shadow-xs">
+                        <i class="bi bi-person-check-fill"></i> ${s}
+                        <button type="button" class="btn-close btn-close-white" style="font-size: 0.65rem;"
+                                onclick="removeSpecificSeat('${esc}')" aria-label="Remove"></button>
+                    </span>`;
+                }).join('');
+            }
+        }
+
+        // Update button visual styles in grid
+        document.querySelectorAll('.seat-cell-btn').forEach(btn => {
+            const seatNum = btn.getAttribute('data-seat');
+            const isAvail = btn.getAttribute('data-available') === 'true';
+            if (!isAvail) return;
+
+            const isSelected = selectedSeats.has(seatNum);
+            const badge = btn.querySelector('.badge');
+            if (isSelected) {
+                btn.className = 'btn p-1 d-flex flex-column align-items-center justify-content-center rounded-2 seat-cell-btn btn-seat-selected bg-primary text-white border border-primary shadow-sm';
+                if (badge) {
+                    badge.className = 'badge bg-white text-primary fw-bold mt-1';
+                    badge.innerText = '✓ Choice';
+                }
+            } else {
+                btn.className = 'btn p-1 d-flex flex-column align-items-center justify-content-center rounded-2 seat-cell-btn btn-seat-available bg-white text-dark border border-success hover-shadow';
+                if (badge) {
+                    badge.className = 'badge bg-success-subtle text-success mt-1';
+                    badge.innerText = 'Open';
+                }
+            }
+        });
+    }
+
+    function removeSpecificSeat(seatNumber) {
+        selectedSeats.delete(seatNumber);
+        updateSeatsUI();
+    }
+
+    function syncSeatsFromInput() {
+        const val = document.getElementById('preferred_seats_text').value || '';
+        const list = val.split(',').map(s => s.trim().toUpperCase()).filter(s => s.length > 0);
+        const maxAllowed = getTicketCountLimit();
+        selectedSeats = new Set(list.slice(0, maxAllowed));
+        updateSeatsUI();
+    }
+
+    function clearSeatSelection() {
+        selectedSeats.clear();
+        updateSeatsUI();
+    }
+
+    function quickPickWindowSeats() {
+        const maxAllowed = getTicketCountLimit();
+        selectedSeats.clear();
+        const availableWindow = currentCoachSeats.filter(s => s.is_available && (s.column === 'A' || s.column === 'D'));
+        for (let i = 0; i < Math.min(maxAllowed, availableWindow.length); i++) {
+            selectedSeats.add(availableWindow[i].seat_number);
+        }
+        updateSeatsUI();
+    }
+
+    function quickPickTogetherSeats() {
+        const maxAllowed = getTicketCountLimit();
+        selectedSeats.clear();
+
+        // Group available seats by row
+        const byRow = {};
+        currentCoachSeats.filter(s => s.is_available).forEach(s => {
+            byRow[s.row] = byRow[s.row] || [];
+            byRow[s.row].push(s);
+        });
+
+        // Find row with enough adjacent available seats
+        let picked = [];
+        for (const r in byRow) {
+            if (byRow[r].length >= maxAllowed) {
+                picked = byRow[r].slice(0, maxAllowed);
+                break;
+            }
+        }
+        if (picked.length === 0) {
+            picked = currentCoachSeats.filter(s => s.is_available).slice(0, maxAllowed);
+        }
+        picked.forEach(s => selectedSeats.add(s.seat_number));
+        updateSeatsUI();
+    }
+
+    // Initialize Seat Map on Page Load
+    document.addEventListener('DOMContentLoaded', () => {
+        // Parse initial preferred seats from text input
+        const initialVal = document.getElementById('preferred_seats_text').value || '';
+        if (initialVal.trim()) {
+            initialVal.split(',').forEach(s => {
+                if (s.trim()) selectedSeats.add(s.trim().toUpperCase());
+            });
+        }
+
+        // Listen for coach change to reload seat map
+        const coachSelect = document.getElementById('preferred_coach');
+        if (coachSelect) {
+            coachSelect.addEventListener('change', function() {
+                loadCoachSeatMap(this.value);
+            });
+            loadCoachSeatMap(coachSelect.value || 'KA');
+        } else {
+            loadCoachSeatMap('KA');
+        }
+    });
+</script>
+{% endblock %}

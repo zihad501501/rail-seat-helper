@@ -1,0 +1,20 @@
+# standard python gitignore plus custom
+.env
+*.db
+config/config.yaml
+config/preferences.yaml
+data/
+build/
+logs/
+browser_data/
+__pycache__
+.venv
+dist
+*.egg-info
+.ruff_cache
+.pytest_cache
+session_cookies/
+*.key
+*.jks
+*.keystore
+android_app/build/

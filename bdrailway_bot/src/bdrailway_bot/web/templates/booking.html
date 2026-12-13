@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h3 class="fw-bold mb-1">Bookings</h3>
+<p class="text-muted">Every entry here came from a simulation. None of them is a real ticket.</p>
+<div class="card shadow-sm">
+    {% if bookings %}
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th class="ps-3">Test reference</th>
+                    <th>Route</th>
+                    <th>Journey date</th>
+                    <th>Train</th>
+                    <th>Seats</th>
+                    <th class="pe-3">Created</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for booking, journey in bookings %}
+                <tr>
+                    <td class="ps-3 font-monospace">{{ booking.booking_reference or "N/A" }}</td>
+                    <td>{{ journey.origin }} &rarr; {{ journey.destination }}</td>
+                    <td class="text-nowrap">{{ journey.journey_date }}</td>
+                    <td>{{ booking.train_name }}</td>
+                    <td>{{ booking.seat_info }}</td>
+                    <td class="pe-3 text-nowrap">{{ booking.created_at|bd_time }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="card-body text-center text-muted py-5">No bookings yet. Run a simulation from the dashboard.</div>
+    {% endif %}
+</div>
+{% endblock %}

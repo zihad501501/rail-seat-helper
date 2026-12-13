@@ -1,0 +1,7 @@
+Rail Seat Helper for Microsoft Edge
+
+1. Open edge://extensions and turn on Developer mode.
+2. Press "Load unpacked" and choose this folder. Keep the folder where it is afterwards.
+3. Press the puzzle icon in the toolbar and pin Rail Seat Helper.
+
+After an update, press the round arrow on its card in edge://extensions.

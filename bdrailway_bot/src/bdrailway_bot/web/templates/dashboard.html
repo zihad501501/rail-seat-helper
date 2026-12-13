@@ -1,0 +1,361 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row g-4">
+    <!-- Top Stats Row -->
+    <div class="col-md-4">
+        <div class="card shadow-sm h-100 border-start border-4 border-success">
+            <div class="card-body d-flex align-items-center gap-3">
+                <div class="stat-icon bg-success-subtle text-success">
+                    <i class="bi bi-shield-lock-fill"></i>
+                </div>
+                <div>
+                    <span class="text-muted small text-uppercase fw-semibold">Account Status</span>
+                    <h5 class="mb-0 fw-bold">
+                        {% if config_data.account.username %}
+                            {{ config_data.account.username[:3] }}****{{ config_data.account.username[-4:] if config_data.account.username|length > 6 else '****' }}
+                        {% else %}
+                            <span class="text-danger">Not Configured</span>
+                        {% endif %}
+                    </h5>
+                    {% if has_password %}
+                    <span class="badge bg-success-subtle text-success mt-1">Password saved</span>
+                    {% else %}
+                    <span class="badge bg-secondary-subtle text-secondary mt-1">No password saved</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card shadow-sm h-100 border-start border-4 border-primary">
+            <div class="card-body d-flex align-items-center gap-3">
+                <div class="stat-icon bg-primary-subtle text-primary">
+                    <i class="bi bi-broadcast"></i>
+                </div>
+                <div>
+                    <span class="text-muted small text-uppercase fw-semibold">Watcher Engine</span>
+                    <h5 class="mb-0 fw-bold">
+                        <span class="badge bg-primary px-3 py-2 text-uppercase">{{ state.current_state }}</span>
+                    </h5>
+                    <span class="small text-muted mt-1 d-block">Interval: {{ config_data.automation.poll_interval_seconds }}s</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card shadow-sm h-100 border-start border-4 border-warning">
+            <div class="card-body d-flex align-items-center gap-3">
+                <div class="stat-icon bg-warning-subtle text-warning">
+                    <i class="bi bi-ticket-detailed-fill"></i>
+                </div>
+                <div>
+                    <span class="text-muted small text-uppercase fw-semibold">Target Route</span>
+                    <h5 class="mb-0 fw-bold text-truncate" style="max-width: 220px;">
+                        {{ config_data.journey.from_station }} &rarr; {{ config_data.journey.to_station }}
+                    </h5>
+                    <span class="small text-muted mt-1 d-block"><i class="bi bi-calendar-event me-1"></i>{{ config_data.journey.date }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Active Payment Checkpoint Banner -->
+<div id="paymentAlertBanner" class="alert alert-warning border-warning shadow-sm d-flex align-items-center justify-content-between {% if not state.pending_payment_url %}d-none{% endif %} my-3">
+    <div class="d-flex align-items-center gap-3">
+        <i class="bi bi-credit-card-2-front-fill fs-3 text-warning"></i>
+        <div>
+            <h6 class="fw-bold mb-0 text-dark">Simulated reservation waiting for payment</h6>
+            <small class="text-muted">
+                Finish or cancel it on the simulated checkout page.
+            </small>
+        </div>
+    </div>
+    <div>
+        <a href="{{ state.pending_payment_url or '/payment/checkout' }}" 
+           id="paymentRedirectBtn" class="btn btn-warning fw-bold px-3 py-2 shadow-sm">
+            Open checkout
+        </a>
+    </div>
+</div>
+
+{% if journey_expired %}
+<div class="alert alert-warning shadow-sm d-flex align-items-center justify-content-between my-3">
+    <span>Your saved journey date, {{ config_data.journey.date }}, has passed. Pick a new date before searching or booking.</span>
+    <a href="/journey" class="btn btn-sm btn-warning fw-bold text-nowrap ms-3">Change date</a>
+</div>
+{% endif %}
+
+{% if state.last_error %}
+<div class="alert alert-danger border-danger shadow-sm d-flex align-items-center justify-content-between my-3">
+    <div class="d-flex align-items-center gap-3">
+        <i class="bi bi-exclamation-triangle-fill fs-3 text-danger"></i>
+        <div>
+            <h6 class="fw-bold mb-0 text-dark">Something went wrong</h6>
+            <small class="text-danger-emphasis">{{ state.last_error }}</small>
+        </div>
+    </div>
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+</div>
+{% endif %}
+
+<div class="row g-4 mt-1">
+    <!-- Active Journey Card -->
+    <div class="col-lg-8">
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <span class="text-success fw-bold"><i class="bi bi-train-front me-2"></i>Active Journey Configuration</span>
+                <a href="/journey" class="btn btn-sm btn-bd-outline">
+                    <i class="bi bi-pencil-square me-1"></i> Edit Journey
+                </a>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-sm-6">
+                        <div class="p-3 bg-light rounded-3">
+                            <span class="text-muted small d-block">Origin & Destination</span>
+                            <span class="fw-bold fs-5 text-dark">{{ config_data.journey.from_station }}</span>
+                            <span class="text-muted mx-2">&rarr;</span>
+                            <span class="fw-bold fs-5 text-dark">{{ config_data.journey.to_station }}</span>
+                        </div>
+                    </div>
+                    <div class="col-sm-3">
+                        <div class="p-3 bg-light rounded-3">
+                            <span class="text-muted small d-block">Journey Date</span>
+                            <span class="fw-bold fs-6 text-dark"><i class="bi bi-calendar3 me-1 text-primary"></i>{{ config_data.journey.date }}</span>
+                        </div>
+                    </div>
+                    <div class="col-sm-3">
+                        <div class="p-3 bg-light rounded-3">
+                            <span class="text-muted small d-block">Passengers</span>
+                            <span class="fw-bold fs-6 text-dark"><i class="bi bi-people me-1 text-success"></i>{{ config_data.journey.passengers.count }} Seat(s)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-3">
+                    <span class="text-muted small d-block mb-1">Preferred Classes:</span>
+                    {% for c in config_data.preferences.classes %}
+                    <span class="badge bg-success me-1 px-2 py-1"><i class="bi bi-check-circle me-1"></i>{{ c }}</span>
+                    {% endfor %}
+                </div>
+
+                {% if config_data.preferences.preferred_trains %}
+                <div class="mt-3">
+                    <span class="text-muted small d-block mb-1">Preferred Trains:</span>
+                    {% for t in config_data.preferences.preferred_trains %}
+                    <span class="badge bg-secondary me-1 px-2 py-1"><i class="bi bi-train-lightrail-front me-1"></i>{{ t }}</span>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                <div class="row g-2 mt-3 pt-2 border-top">
+                    <div class="col-sm-4">
+                        <span class="text-muted small d-block mb-1">Coach Preference:</span>
+                        <span class="badge bg-info-subtle text-dark border px-2 py-1">
+                            <i class="bi bi-train-front me-1"></i>
+                            {% if config_data.selection.preferred_coach %}
+                                Coach {{ config_data.selection.preferred_coach }}
+                            {% else %}
+                                Any Coach (যেকোনো কোচ)
+                            {% endif %}
+                        </span>
+                    </div>
+                    <div class="col-sm-4">
+                        <span class="text-muted small d-block mb-1">Seat Type Selection:</span>
+                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-2 py-1">
+                            <i class="bi bi-person-wheelchair me-1"></i>
+                            {% set st = config_data.selection.seat_type or config_data.preferences.seat_type or 'ANY' %}
+                            {% if st == 'WINDOW' %}
+                                Window Seat (জানালা)
+                            {% elif st == 'AISLE' %}
+                                Aisle Seat (আইল)
+                            {% elif st == 'LOWER_BERTH' %}
+                                Lower Berth (নিচ বার্থ)
+                            {% elif st == 'UPPER_BERTH' %}
+                                Upper Berth (উপর বার্থ)
+                            {% elif st == 'CABIN' %}
+                                Full Cabin (কেবিন)
+                            {% else %}
+                                Any Seat Type (যেকোনো)
+                            {% endif %}
+                        </span>
+                    </div>
+                    <div class="col-sm-4">
+                        <span class="text-muted small d-block mb-1">Specific Seats / Placement:</span>
+                        {% if config_data.preferences.preferred_seats %}
+                        <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1">
+                            <i class="bi bi-hash me-1"></i>{{ config_data.preferences.preferred_seats | join(', ') }}
+                        </span>
+                        {% else %}
+                        <span class="badge bg-light text-dark border px-2 py-1">
+                            <i class="bi bi-shuffle me-1"></i>Auto-allocate
+                        </span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Auto-Grab Seat Sniper Card -->
+        <div class="card shadow-sm mb-4 border-start border-4 border-warning">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <span class="text-dark fw-bold"><i class="bi bi-crosshair2 me-2 text-danger"></i>Seat watch (simulated)</span>
+                {% if state.current_state == 'hunting' %}
+                    <span class="badge bg-danger animate-pulse px-3 py-2">Watching</span>
+                {% else %}
+                    <span class="badge bg-secondary-subtle text-secondary px-2 py-1">Standby</span>
+                {% endif %}
+            </div>
+            <div class="card-body">
+                <div class="p-3 bg-light rounded-3 mb-3">
+                    <div class="row g-2 align-items-center">
+                        <div class="col-md-3">
+                            <span class="text-muted small d-block">Target Train:</span>
+                            <span class="fw-bold text-dark">{{ config_data.preferences.preferred_trains|join(', ') or 'Any train' }}</span>
+                        </div>
+                        <div class="col-md-3">
+                            <span class="text-muted small d-block">Target Coach:</span>
+                            <span class="fw-bold text-primary">{{ 'Coach ' ~ config_data.selection.preferred_coach if config_data.selection.preferred_coach else 'Any coach' }}</span>
+                        </div>
+                        <div class="col-md-4">
+                            <span class="text-muted small d-block">Seats wanted:</span>
+                            {% if config_data.preferences.preferred_seats %}
+                                <span class="badge bg-success fs-6 px-2 py-1"><i class="bi bi-check2-circle me-1"></i>{{ config_data.preferences.preferred_seats | join(', ') }}</span>
+                            {% else %}
+                                <span class="badge bg-secondary-subtle text-dark">First available seats</span>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-2 text-end">
+                            <a href="/journey" class="btn btn-sm btn-outline-primary"><i class="bi bi-sliders me-1"></i>Change</a>
+                        </div>
+                    </div>
+                </div>
+
+                <p class="small text-muted mb-3">
+                    <i class="bi bi-info-circle me-1 text-primary"></i>
+                    Rehearses waiting for a sold-out train: it finds no seats a few times, then seats are released and it books using your preferences. It does not contact the railway site.
+                </p>
+
+                <div class="d-flex flex-wrap gap-2 align-items-center">
+                    {% if state.current_state == 'hunting' %}
+                        <form method="post" action="/action/stop-auto-grab" class="d-inline">
+                            <button type="submit" class="btn btn-danger px-4 py-2 fw-bold shadow-sm">
+                                <i class="bi bi-stop-circle me-1"></i> Stop watching
+                            </button>
+                        </form>
+                    {% else %}
+                        <form method="post" action="/action/start-auto-grab" class="d-inline">
+                            <button type="submit" class="btn btn-warning px-4 py-2 fw-bold text-dark shadow-sm">
+                                Start seat watch
+                            </button>
+                        </form>
+                    {% endif %}
+
+                </div>
+            </div>
+        </div>
+
+        {% if state.latest_search %}
+        <div class="card shadow-sm mb-4" id="searchResults">
+            <div class="card-header bg-white">
+                <span class="text-success fw-bold">Simulated trains: {{ state.latest_search.route }}, {{ state.latest_search.date }}</span>
+            </div>
+            {% if state.latest_search.trains %}
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead class="table-light">
+                        <tr><th class="ps-3">Train</th><th>Departs</th><th>Arrives</th><th class="pe-3">Your preferences</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for train in state.latest_search.trains %}
+                        <tr>
+                            <td class="ps-3 fw-semibold">{{ train.train_name }}</td>
+                            <td>{{ train.departure_time }}</td>
+                            <td>{{ train.arrival_time }}</td>
+                            <td class="pe-3">
+                                {% if train.matches %}<span class="badge bg-success">Match</span>{% else %}<span class="text-muted small">No match</span>{% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="card-body text-muted">No simulated trains run on this route.</div>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        <!-- Quick Controls Card -->
+        <div class="card shadow-sm">
+            <div class="card-header bg-white text-success fw-bold">
+                <i class="bi bi-play-circle me-2"></i>Quick Actions
+            </div>
+            <div class="card-body">
+                <div class="d-flex flex-wrap gap-2">
+                    <form method="post" action="/action/search" class="d-inline">
+                        <button type="submit" class="btn btn-primary px-3 py-2">
+                            <i class="bi bi-search me-1"></i> Search trains
+                        </button>
+                    </form>
+                    <form method="post" action="/action/mock-book" class="d-inline">
+                        <button type="submit" class="btn btn-outline-success px-3 py-2">
+                            <i class="bi bi-play-fill me-1"></i> Simulate a booking
+                        </button>
+                    </form>
+                    <a href="/passengers" class="btn btn-outline-secondary px-3 py-2">
+                        <i class="bi bi-people me-1"></i> Manage Passengers
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Side Activity Feed -->
+    <div class="col-lg-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <span class="text-success fw-bold"><i class="bi bi-clock-history me-2"></i>Live Activity</span>
+                <span class="badge bg-light text-dark border">Auto-refresh</span>
+            </div>
+            <div class="card-body p-0">
+                <div class="list-group list-group-flush small" style="max-height: 420px; overflow-y: auto;" id="activityLog">
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    startActivityFeed(document.getElementById('activityLog'), {{ state.activity_log|tojson }});
+
+    // Reload when the simulation moves on, and fire a browser notification when payment is ready.
+    const shownState = {{ state.current_state|tojson }};
+    if ('Notification' in window && Notification.permission === 'default') {
+        document.querySelectorAll('form[action="/action/start-auto-grab"], form[action="/action/mock-book"]').forEach((f) => {
+            f.addEventListener('submit', () => Notification.requestPermission().catch(() => {}));
+        });
+    }
+    setInterval(async () => {
+        try {
+            const res = await fetch('/api/status');
+            if (!res.ok) return;
+            const data = await res.json();
+            if (data.status !== shownState) {
+                if (data.status === 'payment' && 'Notification' in window && Notification.permission === 'granted') {
+                    new Notification('Payment Ready — Pre-Selected Seats Held!', {
+                        body: 'Your pre-selected seats are held and waiting at checkout. Complete payment now!'
+                    });
+                }
+                location.reload();
+            }
+        } catch (e) { /* server restarting: try again on the next tick */ }
+    }, 2000);
+</script>
+{% endblock %}

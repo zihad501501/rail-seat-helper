@@ -1,0 +1,66 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "bdrailway-bot"
+version = "1.0.0"
+description = "Bangladesh Railway Personal Ticket Booking Automation Bot"
+requires-python = ">=3.12"
+readme = "README.md"
+license = {text = "MIT"}
+authors = [{name = "User"}]
+
+dependencies = [
+    "httpx>=0.27.0",
+    "pydantic>=2.6.0",
+    "pydantic-settings>=2.2.0",
+    "python-dotenv>=1.0.0",
+    "PyYAML>=6.0.1",
+    "tenacity>=8.2.0",
+    "loguru>=0.7.0",
+    "playwright>=1.42.0",
+    "sqlmodel>=0.0.16",
+    "cryptography>=42.0.0",
+    "keyring>=25.0.0",
+    "click>=8.1.0",
+    "rich>=13.7.0",
+    "fastapi>=0.110.0",
+    "uvicorn>=0.29.0",
+    "jinja2>=3.1.0",
+    "python-multipart>=0.0.9",
+    "tzdata>=2024.1",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+    "pytest-asyncio>=0.23.0",
+    "pytest-cov>=4.1.0",
+    "respx>=0.21.0",
+    "ruff>=0.3.0",
+]
+telegram = [
+    "python-telegram-bot>=21.0",
+]
+
+[project.scripts]
+bdrail = "bdrailway_bot.main:cli"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"bdrailway_bot.web" = ["templates/*.html"]
+"bdrailway_bot.railway" = ["timetable.json"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "N", "UP", "B", "SIM"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"

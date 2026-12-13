@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rail Seat Helper</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <section id="running" hidden>
+    <h1 id="run-title"></h1>
+    <p id="run-trip"></p>
+    <p id="run-message" role="status"></p>
+    <div class="actions">
+      <button type="button" id="show-tab" class="primary">Show the railway tab</button>
+      <button type="button" id="stop">Stop</button>
+    </div>
+  </section>
+
+  <form id="form" novalidate hidden>
+    <div class="chips" id="trips" role="group" aria-label="Saved trips"></div>
+    <button type="button" id="copy" hidden>Use the search open in this tab</button>
+
+    <details id="early-login-box">
+      <summary>Early login &amp; auto-checkout <span class="badge" id="login-badge">Manual sign-in</span></summary>
+      <div class="vault">
+        <div class="pair">
+          <label>Mobile <input id="phone" type="tel" autocomplete="off" spellcheck="false" placeholder="01XXXXXXXXX"></label>
+          <label>Password <input id="password" type="password" autocomplete="new-password" placeholder="Railway password"></label>
+        </div>
+        <div class="actions">
+          <button type="button" id="save-login">Save for early login</button>
+          <button type="button" id="early-signin">Sign in early now</button>
+        </div>
+        <div class="vault-foot">
+          <p class="hint" id="login-status" role="status">Kept on this device only. Anyone who can use this account on it could read it.</p>
+          <button type="button" id="clear-login" hidden>Clear</button>
+        </div>
+      </div>
+    </details>
+
+    <div class="route">
+      <label>From <input id="from" list="from-list" autocomplete="off" spellcheck="false" placeholder="Type a station"></label>
+      <button type="button" id="swap" aria-label="Swap stations" title="Swap stations">⇄</button>
+      <label>To <input id="to" list="to-list" autocomplete="off" spellcheck="false" placeholder="Type a station"></label>
+      <datalist id="from-list"></datalist>
+      <datalist id="to-list"></datalist>
+    </div>
+
+    <div class="pair">
+      <label>Journey date <input id="date" type="date"></label>
+      <label>Tickets open at <input id="openTime" type="time"></label>
+    </div>
+    <p class="hint" id="opening"></p>
+    <div class="learn" id="learn">
+      <p class="hint" id="learn-text" role="status"></p>
+      <button type="button" id="learn-button"></button>
+    </div>
+
+    <fieldset>
+      <legend>Trains, first choice first</legend>
+      <div class="rows" id="trains"></div>
+      <p class="hint" id="trains-hint"></p>
+    </fieldset>
+
+    <fieldset>
+      <legend>Classes, first choice first</legend>
+      <div class="chips" id="classes"></div>
+      <p class="hint" id="classes-hint"></p>
+    </fieldset>
+
+    <fieldset>
+      <legend>Seats &amp; checkout handoff</legend>
+      <div class="chips" id="seats"></div>
+      <label class="check" id="fewer"><input type="checkbox" id="allowFewer"> Accept fewer if that many aren't free</label>
+      <label class="check"><input type="checkbox" id="window"> Prefer a window seat</label>
+      <label class="check"><input type="checkbox" id="autoContinue"> Press CONTINUE PURCHASE for me, then stop at the OTP and payment</label>
+      <div class="vault-foot">
+        <label class="check"><input type="checkbox" id="notifyOnPayment"> Alert me when it is time to pay</label>
+        <button type="button" id="test-notif">Test</button>
+      </div>
+      <label id="passengers-wrap">Co-passenger names (optional)
+        <input id="passengers" autocomplete="off" spellcheck="false" placeholder="Passenger 2, Passenger 3">
+      </label>
+    </fieldset>
+
+    <fieldset id="plan">
+      <legend>Choose your seats early</legend>
+      <p class="hint" id="plan-title"></p>
+      <div class="actions">
+        <button type="button" id="plan-load"></button>
+        <button type="button" id="plan-cancel" hidden>Cancel</button>
+      </div>
+      <p class="hint" id="plan-message" role="status"></p>
+      <div id="plan-map" hidden>
+        <div class="chips" id="plan-coaches" role="group" aria-label="Coach"></div>
+        <div id="plan-seats"></div>
+        <p class="legend"><span class="key free"></span>Free <span class="key mine"></span>Yours <span class="key booked"></span>Booked</p>
+      </div>
+      <label>Seats to try, in order <input id="wanted" autocomplete="off" spellcheck="false" placeholder="KA-12, KA-13"></label>
+      <p class="hint" id="plan-hint"></p>
+    </fieldset>
+
+    <fieldset id="ways">
+      <legend>Sold out? Find other ways</legend>
+      <p class="hint" id="ways-hint" role="status"></p>
+      <div class="actions">
+        <button type="button" id="ways-find"></button>
+        <button type="button" id="ways-cancel" hidden>Cancel</button>
+      </div>
+      <div id="ways-list"></div>
+    </fieldset>
+
+    <ul id="problems" role="alert" hidden></ul>
+    <button type="submit" class="primary" id="start"></button>
+    <button type="button" id="save-trip">Save this trip</button>
+    <details id="history"><summary>Recent runs</summary><div id="history-list"></div></details>
+    <p class="hint">You enter the OTP and pay. I do the rest.
+      Timetable from <span id="collected"></span>.</p>
+  </form>
+  <script src="core.js"></script>
+  <script src="railway-data.js"></script>
+  <script src="railway.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

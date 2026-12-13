@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bangladesh Railway Personal Booking Assistant</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --bd-green: #006a4e;
+            --bd-green-hover: #00563f;
+            --bd-red: #f42a41;
+            --bd-bg: #f8fafc;
+        }
+        body {
+            background-color: var(--bd-bg);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            color: #1e293b;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        .navbar-brand {
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+        .navbar-bd {
+            background: linear-gradient(135deg, #00563f 0%, #006a4e 100%);
+            box-shadow: 0 4px 12px rgba(0, 106, 78, 0.15);
+        }
+        .card {
+            border: none;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.06);
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+        .card-header {
+            background-color: #fff;
+            border-bottom: 1px solid #f1f5f9;
+            font-weight: 600;
+            border-top-left-radius: 12px !important;
+            border-top-right-radius: 12px !important;
+            padding: 1rem 1.25rem;
+        }
+        .btn-bd-green {
+            background-color: var(--bd-green);
+            color: #fff;
+            border: none;
+            font-weight: 500;
+        }
+        .btn-bd-green:hover {
+            background-color: var(--bd-green-hover);
+            color: #fff;
+        }
+        .btn-bd-outline {
+            color: var(--bd-green);
+            border: 1.5px solid var(--bd-green);
+            background: transparent;
+            font-weight: 500;
+        }
+        .btn-bd-outline:hover {
+            background-color: var(--bd-green);
+            color: #fff;
+        }
+        .badge-class {
+            font-size: 0.85rem;
+            padding: 0.4rem 0.65rem;
+            border-radius: 6px;
+            cursor: pointer;
+            user-select: none;
+            transition: all 0.2s;
+        }
+        .form-label {
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: #475569;
+        }
+        .footer {
+            margin-top: auto;
+            border-top: 1px solid #e2e8f0;
+            background-color: #fff;
+        }
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark navbar-bd sticky-top">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center gap-2" href="/">
+                <i class="bi bi-train-front-fill fs-4 text-warning"></i>
+                <span>BD Railway Bot</span>
+                <span class="badge bg-white text-success ms-1 px-2 py-1 fs-6" style="font-size: 0.7rem !important;">Personal</span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto ms-lg-3">
+                    <li class="nav-item">
+                        <a class="nav-link {% if active_page == 'dashboard' %}active text-white fw-bold{% endif %}" href="/">
+                            <i class="bi bi-speedometer2 me-1"></i> Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if active_page == 'journey' or active_page == 'config' %}active text-white fw-bold{% endif %}" href="/journey">
+                            <i class="bi bi-sliders me-1"></i> Config & Journey
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if active_page == 'passengers' %}active text-white fw-bold{% endif %}" href="/passengers">
+                            <i class="bi bi-people-fill me-1"></i> Passengers
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if active_page == 'activity' %}active text-white fw-bold{% endif %}" href="/activity">
+                            <i class="bi bi-activity me-1"></i> Activity
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if active_page == 'booking' %}active text-white fw-bold{% endif %}" href="/booking">
+                            <i class="bi bi-ticket-perforated-fill me-1"></i> Bookings
+                        </a>
+                    </li>
+                </ul>
+                <div class="d-flex align-items-center gap-2 text-white">
+                    <span class="badge bg-light text-dark px-2 py-2">
+                        Simulation
+                    </span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="bg-warning-subtle border-bottom border-warning-subtle small py-2">
+        <div class="container">
+            <strong>Simulation only.</strong> Trains, seats and bookings are invented. This app cannot buy real tickets yet;
+            use <a href="https://eticket.railway.gov.bd" target="_blank" rel="noopener">eticket.railway.gov.bd</a> to travel.
+        </div>
+    </div>
+
+    <main class="container my-4">
+        {% if message %}
+        <div class="alert alert-success alert-dismissible fade show d-flex align-items-center gap-2" role="alert">
+            <i class="bi bi-check-circle-fill fs-5"></i>
+            <div>{{ message }}</div>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endif %}
+
+        {% if error %}
+        <div class="alert alert-danger alert-dismissible fade show d-flex align-items-center gap-2" role="alert">
+            <i class="bi bi-exclamation-triangle-fill fs-5"></i>
+            <div>{{ error }}</div>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endif %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer py-3">
+        <div class="container d-flex flex-wrap justify-content-between align-items-center text-muted small">
+            <div>
+                <i class="bi bi-shield-lock-fill text-success me-1"></i>
+                Bangladesh Railway Personal Ticket Booking Bot
+            </div>
+            <div>
+                <span class="badge bg-secondary">Asia/Dhaka</span>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Renders the activity log newest first and keeps it up to date.
+        function startActivityFeed(container, initial) {
+            const colours = { success: 'text-success', warning: 'text-warning-emphasis', error: 'text-danger' };
+            const render = (log) => {
+                container.replaceChildren(...log.slice().reverse().map((entry) => {
+                    const row = document.createElement('div');
+                    row.className = 'list-group-item py-2 small';
+                    const message = document.createElement('div');
+                    message.className = `fw-semibold ${colours[entry.level] || ''}`;
+                    message.textContent = entry.message;
+                    const time = document.createElement('small');
+                    time.className = 'text-muted';
+                    time.textContent = entry.time;
+                    row.append(message, time);
+                    return row;
+                }));
+                if (!log.length) {
+                    container.textContent = 'No activity yet.';
+                    container.classList.add('text-muted', 'text-center', 'p-4');
+                } else {
+                    container.classList.remove('text-muted', 'text-center', 'p-4');
+                }
+            };
+            render(initial);
+            setInterval(async () => {
+                try {
+                    const res = await fetch('/api/activity');
+                    if (res.ok) render((await res.json()).log);
+                } catch (e) { /* server restarting: try again on the next tick */ }
+            }, 2000);
+        }
+    </script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

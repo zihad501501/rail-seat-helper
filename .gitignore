@@ -1,0 +1,10 @@
+# Backups and anything private. bdrailway_bot/.gitignore covers the rest.
+backup-*.tar
+.env
+*.jks
+*.keystore
+*.password
+*.db
+__pycache__/
+.venv/
+.claude/

@@ -1,0 +1,79 @@
+<!doctype html><meta charset="utf-8"><title>Fake railway site</title>
+<style>.trip-collapsible{display:none}.trip-collapsible.trip-collapsed{display:block}
+.seat-available{background:#fff}.seat-selected{background:#374b6b;color:#fff}.seat-booked{background:#e08a2c}.seat-hidden{visibility:hidden}</style>
+<app-root><router-outlet></router-outlet></app-root>
+<script>
+// Copies the structure and class names seen on the live site on 12 Dec 2026.
+const W = __WORLD__;
+window.log = [];
+log.push = (entry) => { console.log('site: ' + entry); return Array.prototype.push.call(log, entry); };
+const root = document.querySelector('app-root');
+const add = (parent, tag, cls = '', text = '') => { const e = document.createElement(tag); e.className = cls; e.textContent = text; parent.append(e); return e; };
+const go = (path) => { history.pushState({}, '', path); route(); };
+function route() {
+  root.replaceChildren(document.createElement('router-outlet'));
+  if (location.pathname === '/login') {
+    const f = add(root, 'app-login');
+    const mob = add(f, 'input'); mob.name = 'mobile_number'; mob.type = 'tel';
+    const pwd = add(f, 'input'); pwd.name = 'password'; pwd.type = 'password';
+    const b = add(f, 'button', '', 'LOGIN'); b.id = 'login'; b.type = 'submit';
+    b.onclick = () => { if (mob.value) log.push('autologin ' + mob.value); localStorage.token = 1; go('/'); };
+    return;
+  }
+  if (!location.pathname.startsWith('/booking/train/search')) { add(root, 'app-home', '', 'Home'); return; }
+  if (W.signedOut && !localStorage.token) return go('/login');
+  const page = add(root, 'app-search-result');
+  const url = new URL(location.href); // Too far ahead: the live site swaps in its newest date.
+  if (W.newest && W.newest !== url.searchParams.get('doj')) { url.searchParams.set('doj', W.newest); setTimeout(() => history.replaceState({}, '', url), 100); }
+  if (W.challenge) { const c = add(page, 'div', 'cf-turnstile'); c.id = 'challenge'; c.style.cssText = 'width:300px;height:65px;background:#eee'; }
+  if (W.busy) { setTimeout(() => add(document.body, 'div', 'swal2-popup', 'You are requesting too frequently. Please wait and try after some time.'), 400); return; }
+  if (!W.trips.length) setTimeout(() => add(page, 'span', 'no-ticket-found-first-msg', 'No train found for selected dates or cities.'), 400);
+  else setTimeout(() => { W.trips.forEach((t, i) => renderTrip(page, t, i === 0)); }, 400);
+}
+function renderTrip(page, t, open) {
+  const el = add(page, 'app-single-trip'); const head = add(el, 'div', 'trip-name');
+  add(head, 'h2', '', t.name); const toggle = add(head, 'button', 'trip-collapse-btn', 'v');
+  const body = add(el, 'div', 'trip-collapsible trip-div' + (open ? ' trip-collapsed' : ''));
+  toggle.onclick = () => body.classList.toggle('trip-collapsed');
+  const row = add(body, 'div', 'seat-classes-row');
+  for (const [cls, coaches] of Object.entries(t.classes)) {
+    const total = Object.values(coaches).join('').split('o').length - 1;
+    const box = add(row, 'div', 'single-seat-class'); add(box, 'span', 'seat-class-name', cls); add(box, 'span', 'seat-class-fare', '৳' + ((t.fares || {})[cls] || 250)); add(box, 'span', 'all-seats text-left', total);
+    if (total) add(box, 'button', 'book-now-btn', 'BOOK NOW').onclick = () => { log.push(`open ${t.name} ${cls}`); document.querySelectorAll('.selected-seat-type').forEach((x) => x.classList.remove('selected-seat-type')); box.classList.add('selected-seat-type'); document.querySelector('app-seat-layout')?.remove(); setTimeout(() => seatMap(body, coaches), 200); };
+  }
+}
+function seatMap(body, coaches) {
+  const map = add(body, 'app-seat-layout'); const pick = add(map, 'select'); pick.id = 'select-bogie';
+  const names = Object.keys(coaches);
+  names.forEach((n, i) => { const o = add(pick, 'option', '', `${n} - ${coaches[n].join('').split('o').length - 1} Seat(s)`); o.value = i * 2; });
+  const seats = add(map, 'div', 'seat_layout');
+  const draw = () => {
+    seats.replaceChildren(); const name = names[pick.selectedIndex]; let n = 0;
+    for (const line of coaches[name]) {
+      const row = add(seats, 'div', 'seat-row');
+      for (const ch of line) {
+        const b = add(row, 'button', 'btn-seat ' + { o: 'seat-available', x: 'seat-booked', '.': 'seat-hidden seat-booked' }[ch]);
+        if (ch === '.') { b.disabled = true; continue; }
+        b.title = b.textContent = `${name}-${++n}`; b.disabled = ch === 'x';
+        b.onclick = () => {
+          log.push('click ' + b.title);
+          const was = b.classList.contains('seat-selected'); b.className = 'btn-seat request_pending seat-available seat-disabled';
+          setTimeout(() => { const lost = W.lost.includes(b.title), refused = W.refused.includes(b.title); b.className = 'btn-seat ' + (was || refused ? 'seat-available' : lost ? 'seat-booked' : 'seat-selected seat-available'); b.disabled = !was && lost; }, 150);
+        };
+      }
+    }
+  };
+  pick.onchange = () => { log.push('coach ' + names[pick.selectedIndex]); setTimeout(draw, 100); }; draw();
+  add(map, 'button', 'continue-btn', 'CONTINUE PURCHASE').onclick = () => {
+    log.push('CONTINUE');
+    // The live site asks for an OTP first, so the names come a good while later.
+    setTimeout(() => {
+      const own = add(map, 'input'); own.name = 'passenger_name_1'; own.oninput = () => log.push('own name ' + own.value);
+      const p2 = add(map, 'input'); p2.name = 'passenger_name_2'; p2.placeholder = 'Passenger name';
+      p2.oninput = () => log.push('passenger ' + p2.value);
+    }, W.otpDelay ?? 5000);
+  };
+  add(map, 'button', 'btn-close-seat-layout', 'Close').onclick = () => map.remove();
+}
+route();
+</script>

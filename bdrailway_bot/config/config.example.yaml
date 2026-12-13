@@ -1,0 +1,55 @@
+account:
+  username: ""
+  use_saved_session: true
+
+journey:
+  from_station: "Dhaka"
+  to_station: "Cumilla"
+  # date: "YYYY-MM-DD"  # today if left out
+  passengers:
+    count: 2
+
+preferences:
+  classes:
+    - "SNIGDHA"
+    - "S_CHAIR"
+  preferred_trains:
+    - "Subarna Express"
+    - "Mohanagar Provati"
+  preferred_coaches:
+    - "KA"
+  seat_preference: "WINDOW"
+  seat_type: "ANY"
+  preferred_seats: []
+
+selection:
+  max_price: null
+  allow_any_train: false
+  preferred_departure_window:
+    start: "06:00"
+    end: "12:00"
+  minimum_seats: 2
+  preferred_coach: "KA"
+  seat_preference: "WINDOW"
+  seat_type: "ANY"
+
+automation:
+  monitoring_enabled: true
+  poll_interval_seconds: 30
+  max_retries: 3
+  backoff_schedule: [30, 30, 45, 60, 90, 120]
+
+human_checkpoint:
+  captcha: true
+  otp: true
+  payment: true
+  auto_open_browser: true
+  payment_browser: "default"
+
+notifications:
+  telegram_enabled: false
+
+browser:
+  headless: false
+  slow_mo: 100
+  user_data_dir: "browser_data"

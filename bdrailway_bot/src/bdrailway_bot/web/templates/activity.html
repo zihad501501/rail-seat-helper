@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h3 class="fw-bold mb-3">Activity Log</h3>
+<div class="card shadow-sm">
+    <div class="list-group list-group-flush" id="activityLog"></div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    startActivityFeed(document.getElementById('activityLog'), {{ state.activity_log|tojson }});
+</script>
+{% endblock %}

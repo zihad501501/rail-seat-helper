@@ -1,0 +1,6 @@
+passengers:
+  - name: ""
+    nid: ""  # Will be encrypted at rest
+    age: 0
+    gender: ""
+    phone: ""  # Will be encrypted at rest

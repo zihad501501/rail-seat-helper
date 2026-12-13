@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        {% if not reservation %}
+        <div class="card shadow-sm text-center p-4">
+            <div class="card-body">
+                <h4 class="fw-bold">No reservation is waiting for payment</h4>
+                <p class="text-muted">Start a booking simulation from the dashboard first.</p>
+                <a href="/" class="btn btn-bd-green px-4 py-2">Go to dashboard</a>
+            </div>
+        </div>
+        {% else %}
+        <div class="card shadow-sm" id="checkoutCard">
+            <div class="card-header bg-white">
+                <h4 class="fw-bold mb-0">Simulated checkout</h4>
+            </div>
+            <div class="card-body p-4">
+                <div class="alert alert-warning" role="alert">
+                    <strong>This is not a real payment page.</strong>
+                    No seats are held, no money moves and no ticket is issued. Never type a PIN, OTP
+                    or card number here. Real tickets are sold at
+                    <a href="https://eticket.railway.gov.bd" target="_blank" rel="noopener" class="alert-link">eticket.railway.gov.bd</a>.
+                </div>
+
+                <dl class="row mb-4">
+                    <dt class="col-sm-4 text-muted fw-normal">Route</dt>
+                    <dd class="col-sm-8 fw-bold">{{ reservation.from_station }} &rarr; {{ reservation.to_station }}</dd>
+                    <dt class="col-sm-4 text-muted fw-normal">Date</dt>
+                    <dd class="col-sm-8">{{ reservation.journey_date }}</dd>
+                    <dt class="col-sm-4 text-muted fw-normal">Train</dt>
+                    <dd class="col-sm-8">{{ reservation.train_name }}</dd>
+                    <dt class="col-sm-4 text-muted fw-normal">Class</dt>
+                    <dd class="col-sm-8">{{ reservation.class_name }}</dd>
+                    <dt class="col-sm-4 text-muted fw-normal">Seats</dt>
+                    <dd class="col-sm-8">{{ reservation.seat_info }}</dd>
+                    <dt class="col-sm-4 text-muted fw-normal">Tickets</dt>
+                    <dd class="col-sm-8">{{ reservation.passengers_count }}</dd>
+                    <dt class="col-sm-4 text-muted fw-normal">Fare (invented)</dt>
+                    <dd class="col-sm-8 fw-bold">৳ {{ "%.0f"|format(reservation.fare) }}</dd>
+                </dl>
+
+                <form id="paymentForm">
+                    <fieldset class="mb-4">
+                        <legend class="form-label fs-6">Payment method to simulate</legend>
+                        {% for method in ["bKash", "Nagad", "Card"] %}
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="radio" name="method" id="method_{{ method }}" value="{{ method }}" {% if loop.first %}checked{% endif %}>
+                            <label class="form-check-label" for="method_{{ method }}">{{ method }}</label>
+                        </div>
+                        {% endfor %}
+                    </fieldset>
+                    <div id="paymentError" class="alert alert-danger d-none" role="alert"></div>
+                    <button type="submit" class="btn btn-bd-green px-4 py-2 fw-bold">Simulate payment</button>
+                    <button type="submit" class="btn btn-outline-secondary px-4 py-2" form="cancelForm">Cancel</button>
+                </form>
+                <form id="cancelForm" method="post" action="/payment/cancel"></form>
+            </div>
+        </div>
+
+        <div class="card shadow-sm d-none" id="receiptCard" role="status">
+            <div class="card-body p-4">
+                <h4 class="fw-bold">Simulation complete</h4>
+                <p class="text-danger fw-semibold">This is not a ticket and cannot be used to travel.</p>
+                <dl class="row mb-4">
+                    <dt class="col-sm-4 text-muted fw-normal">Test reference</dt>
+                    <dd class="col-sm-8 font-monospace" id="receiptRef"></dd>
+                    <dt class="col-sm-4 text-muted fw-normal">Train</dt>
+                    <dd class="col-sm-8" id="receiptTrain"></dd>
+                    <dt class="col-sm-4 text-muted fw-normal">Seats</dt>
+                    <dd class="col-sm-8" id="receiptSeats"></dd>
+                </dl>
+                <a href="/" class="btn btn-bd-green px-4 py-2">Back to dashboard</a>
+                <a href="/booking" class="btn btn-bd-outline px-4 py-2">View bookings</a>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% if reservation %}
+<script>
+    document.getElementById('paymentForm').addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const form = event.target;
+        const button = form.querySelector('button');
+        const errorBox = document.getElementById('paymentError');
+        button.disabled = true;
+        errorBox.classList.add('d-none');
+        try {
+            const res = await fetch('/payment/complete', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ method: form.elements.method.value })
+            });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.detail || 'The simulation failed');
+            document.getElementById('receiptRef').textContent = data.booking_reference;
+            document.getElementById('receiptTrain').textContent = data.train_name;
+            document.getElementById('receiptSeats').textContent = data.seat_info;
+            document.getElementById('checkoutCard').classList.add('d-none');
+            document.getElementById('receiptCard').classList.remove('d-none');
+        } catch (err) {
+            errorBox.textContent = err.message;
+            errorBox.classList.remove('d-none');
+            button.disabled = false;
+        }
+    });
+</script>
+{% endif %}
+{% endblock %}
