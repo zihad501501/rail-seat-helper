@@ -16,6 +16,15 @@ The `.zip` files are the same folders, for copying to another computer. Unzip on
 Open the Rail Seat Helper website, press this extension's icon, then **Connect this website**. The site can then start
 and stop bookings and show how they go. It never sees your password. Press **Disconnect** in the same place to end it.
 
+This is new in version **1.7.0**, which asks the browser for a little more:
+
+| Permission | Why |
+|---|---|
+| `activeTab`, `scripting` | To see whether the open page is the Rail Seat Helper website, and to link it once you agree |
+| Access to a website (optional) | Asked for only when you press **Connect this website**, and only for that address |
+
+Without a connected website, the extension books just as 1.6.0 did.
+
 ## Update
 
 Press the round arrow on the Rail Seat Helper card on the extensions page, then reload any open railway tab.
