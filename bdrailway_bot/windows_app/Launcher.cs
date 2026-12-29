@@ -1,4 +1,4 @@
-// Opens Rail Seat Helper as its own app: the extension, inside a separate Edge (or Brave) profile.
+// Opens RailPilot as its own app: the extension, inside a separate Edge (or Brave) profile.
 // The railway site runs in an ordinary browser window, so sign-in, security checks and payment work as usual.
 using System;
 using System.Diagnostics;
@@ -8,9 +8,9 @@ using System.Linq;
 using System.Reflection;
 using System.Windows.Forms;
 
-[assembly: AssemblyTitle("Rail Seat Helper")]
-[assembly: AssemblyProduct("Rail Seat Helper")]
-[assembly: AssemblyVersion("1.6.0.0")]
+[assembly: AssemblyTitle("RailPilot")]
+[assembly: AssemblyProduct("RailPilot")]
+[assembly: AssemblyVersion("1.7.0.0")]
 
 internal static class Launcher
 {
@@ -24,9 +24,10 @@ internal static class Launcher
             string browser = FindBrowser();
             if (browser == null)
             {
-                Say("Rail Seat Helper needs Microsoft Edge or Brave. Install one of them, then open this again.");
+                Say("RailPilot needs Microsoft Edge or Brave. Install one of them, then open this again.");
                 return 1;
             }
+            // The folder keeps its first name, so trips and sign-ins from earlier versions are still found.
             string home = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "RailSeatHelper");
             string extension = Path.Combine(home, "extension");
             Unpack(extension);
@@ -52,7 +53,7 @@ internal static class Launcher
         }
         catch (Exception error)
         {
-            Say("Rail Seat Helper could not start.\n\n" + error.Message);
+            Say("RailPilot could not start.\n\n" + error.Message);
             return 1;
         }
     }
@@ -86,6 +87,6 @@ internal static class Launcher
 
     private static void Say(string text)
     {
-        MessageBox.Show(text, "Rail Seat Helper", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        MessageBox.Show(text, "RailPilot", MessageBoxButtons.OK, MessageBoxIcon.Information);
     }
 }

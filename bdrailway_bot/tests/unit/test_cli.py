@@ -122,10 +122,11 @@ def test_bad_input_is_explained(change, message):
     assert message in result.output
 
 
-def test_desktop_opens_the_windows_app(tmp_path, monkeypatch):
-    app = tmp_path / "RailSeatHelper.exe"
+@pytest.mark.parametrize("built_as", ["RailPilot.exe", "RailSeatHelper.exe"])
+def test_desktop_opens_the_windows_app(built_as, tmp_path, monkeypatch):
+    app = tmp_path / built_as
     opened = []
-    monkeypatch.setattr("bdrailway_bot.main.WINDOWS_APP", app)
+    monkeypatch.setattr("bdrailway_bot.main.WINDOWS_APP", tmp_path / "RailPilot.exe")
     monkeypatch.setattr("bdrailway_bot.main.subprocess.Popen", opened.append)
 
     missing = run("desktop")

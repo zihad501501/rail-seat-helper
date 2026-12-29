@@ -47,7 +47,7 @@ def save(client, **changes):
 def test_dashboard_home_page(test_client):
     response = test_client.get("/")
     assert response.status_code == 200
-    assert "BD Railway" in response.text
+    assert "RailPilot" in response.text
     assert "Active Journey Configuration" in response.text
 
 

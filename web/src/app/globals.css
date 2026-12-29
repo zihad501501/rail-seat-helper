@@ -1,0 +1,195 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* ---------- Colour ----------
+   Cobalt is what you can press. Vermilion is "now" and nothing else: the current time, the running stage, your train.
+   Navy ("deep") is the control room: the few places where a booking is live. */
+:root {
+  --canvas: #f5f6f9;
+  --surface: #ffffff;
+  --raised: #ffffff;
+  --sunken: #ebedf3;
+  --line: #dee1ea;
+  --line-strong: #7d859b;
+  --ink: #0e1222;
+  --soft: #565e75;
+  --brand: #2142d6;
+  --brand-hover: #1833ad;
+  --brand-ink: #ffffff;
+  --link: #2142d6;
+  --tint: #e8ecfd;
+  --tint-ink: #1a34a8;
+  --signal: #e8431c;
+  --signal-ink: #b52f0d;
+  --signal-tint: #fdeae4;
+  --deep: #0f1531;
+  --deep-2: #182046;
+  --deep-line: #2e3968;
+  --deep-ink: #f1f3fd;
+  --deep-soft: #aab4dc;
+  --good: #0b6b4b;
+  --good-tint: #def3ea;
+  --bad: #b3202c;
+  --bad-tint: #fce6e8;
+  --warn: #7d4d00;
+  --warn-tint: #fcefd2;
+  --shadow: 0 1px 2px rgb(15 21 49 / .05);
+  --shadow-high: 0 1px 2px rgb(15 21 49 / .08), 0 24px 60px -18px rgb(15 21 49 / .32);
+  --graph: #2142d6;
+  --graph-on: #e8431c;
+  --graph-deep: #6d88f5;
+  color-scheme: light;
+}
+[data-theme="dark"] {
+  --canvas: #0a0e1a;
+  --surface: #111729;
+  --raised: #171f36;
+  --sunken: #070a13;
+  --line: #232c46;
+  --line-strong: #66739a;
+  --ink: #e9ecf8;
+  --soft: #9ca7c6;
+  --brand: #8ca4ff;
+  --brand-hover: #a8baff;
+  --brand-ink: #0a1030;
+  --link: #a5b7ff;
+  --tint: #1c2750;
+  --tint-ink: #c5d0ff;
+  --signal: #ff7452;
+  --signal-ink: #ff9379;
+  --signal-tint: #3a1c17;
+  --deep: #121a38;
+  --deep-2: #1b2550;
+  --deep-line: #33407a;
+  --deep-ink: #eef1fd;
+  --deep-soft: #a7b2dc;
+  --good: #6fd6ab;
+  --good-tint: #10302a;
+  --bad: #ff98a0;
+  --bad-tint: #3b1a24;
+  --warn: #f2c46b;
+  --warn-tint: #342811;
+  --shadow: none;
+  --shadow-high: 0 0 0 1px rgb(255 255 255 / .06), 0 30px 70px -18px rgb(0 0 0 / .9);
+  --graph: #6d88f5;
+  --graph-on: #f0603d;
+  --graph-deep: #6d88f5;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-*: initial;
+  --color-white: #fff;
+  --color-black: #000;
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-sunken: var(--sunken);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-soft: var(--soft);
+  --color-brand: var(--brand);
+  --color-brand-hover: var(--brand-hover);
+  --color-brand-ink: var(--brand-ink);
+  --color-link: var(--link);
+  --color-tint: var(--tint);
+  --color-tint-ink: var(--tint-ink);
+  --color-signal: var(--signal);
+  --color-signal-ink: var(--signal-ink);
+  --color-signal-tint: var(--signal-tint);
+  --color-deep: var(--deep);
+  --color-deep-2: var(--deep-2);
+  --color-deep-line: var(--deep-line);
+  --color-deep-ink: var(--deep-ink);
+  --color-deep-soft: var(--deep-soft);
+  --color-good: var(--good);
+  --color-good-tint: var(--good-tint);
+  --color-bad: var(--bad);
+  --color-bad-tint: var(--bad-tint);
+  --color-warn: var(--warn);
+  --color-warn-tint: var(--warn-tint);
+
+  --color-graph: var(--graph);
+  --color-graph-on: var(--graph-on);
+  --color-graph-deep: var(--graph-deep);
+  --font-sans: var(--font-geist), var(--font-anek), system-ui, sans-serif;
+  --font-display: var(--font-archivo), var(--font-anek), system-ui, sans-serif;
+
+  /* Type: small and dense for working, then a long step up to display. */
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1.45;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.5;
+  --text-base: 0.9688rem;
+  --text-base--line-height: 1.6;
+  --text-lg: 1.125rem;
+  --text-lg--line-height: 1.45;
+  --text-xl: 1.375rem;
+  --text-xl--line-height: 1.3;
+  --text-2xl: 1.75rem;
+  --text-2xl--line-height: 1.18;
+  --text-3xl: 2.25rem;
+  --text-3xl--line-height: 1.1;
+  --text-4xl: 3rem;
+  --text-4xl--line-height: 1.04;
+  --text-5xl: 4rem;
+  --text-5xl--line-height: 1;
+  --text-6xl: 5.5rem;
+  --text-6xl--line-height: .95;
+
+  --radius-tag: 4px;
+  --radius-control: 7px;
+  --radius-panel: 12px;
+
+  --shadow-lift: var(--shadow);
+  --shadow-high: var(--shadow-high);
+  --ease-settle: cubic-bezier(.2, .8, .2, 1);
+}
+
+@layer base {
+  * { border-color: var(--line); }
+  html { background: var(--canvas); scroll-padding-top: 8rem; -webkit-text-size-adjust: 100%; }
+  body { background: var(--canvas); color: var(--ink); font-family: var(--font-sans); font-size: var(--text-base); line-height: 1.6; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+  h1, h2, .display { font-family: var(--font-display); font-stretch: 112%; font-weight: 640; letter-spacing: -.028em; text-wrap: balance; }
+  h3 { font-weight: 600; letter-spacing: -.01em; }
+  p { text-wrap: pretty; }
+  /* Bangla letters hang from a headline and have marks above and below it, so they need more room and no squeezing. */
+  :lang(bn) :is(h1, h2, h3, .display) { letter-spacing: 0; line-height: 1.32; }
+  :lang(bn) h1 { line-height: 1.24; }
+  :lang(bn) body, :lang(bn) p { line-height: 1.72; }
+  html:lang(bn) { font-size: 102%; }
+  a { color: inherit; }
+  button:not(:disabled), [role="button"]:not([aria-disabled="true"]), summary, label:has(input[type="checkbox"], input[type="radio"]) { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--focus, var(--link)); outline-offset: 2px; }
+  ::selection { background: var(--brand); color: var(--brand-ink); }
+  .on-deep { --focus: #fff; }
+}
+
+@layer utilities {
+  .nums { font-variant-numeric: tabular-nums; }
+  /* Clock times and codes: the headline face, narrower, with figures that line up. */
+  .figure { font-family: var(--font-display); font-stretch: 94%; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+  .thin-scroll { scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+  .no-scrollbar { scrollbar-width: none; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  /* Diagonal hatching marks anything invented for practice, the way a drawing marks what isn't built. */
+  .hatch { background-image: repeating-linear-gradient(135deg, color-mix(in srgb, var(--warn) 26%, transparent) 0 2px, transparent 2px 9px); }
+}
+
+/* Colours glide when the theme changes, but only then, so nothing lags behind the pointer. */
+html.theme-moving, html.theme-moving * { transition: background-color .3s, border-color .3s, color .3s, fill .3s, stroke .3s !important; }
+
+@keyframes shimmer { to { background-position: -200% 0; } }
+.skeleton { border-radius: 6px; background: linear-gradient(90deg, var(--sunken) 25%, var(--line) 50%, var(--sunken) 75%) 0 0 / 200% 100%; animation: shimmer 1.6s linear infinite; }
+@keyframes sweep { from { transform: translateX(-100%); } to { transform: translateX(340%); } }
+/* The day's trains are drawn in from midnight. */
+@keyframes draw { from { clip-path: inset(-5% 105% -5% -5%); } to { clip-path: inset(-5%); } }
+.draw { animation: draw 1.8s cubic-bezier(.5, 0, .1, 1) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
+@keyframes page-enter { from { opacity: 0; transform: translateY(6px); } }
+.page-enter { animation: page-enter .24s cubic-bezier(.2, .8, .2, 1); }

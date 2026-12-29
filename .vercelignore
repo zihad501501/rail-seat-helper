@@ -1,0 +1,6 @@
+# Only web/ is ever deployed. The booking tools run on people's own computers.
+/bdrailway_bot
+/extension
+/android_app
+/windows_app
+.env*

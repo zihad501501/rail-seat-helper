@@ -6,6 +6,7 @@ To use the apps, see [the guide](../README.md). This folder holds what they are 
 - `windows_app/`: the small Windows program that opens it in its own window
 - `android_app/`: the Android app that runs it
 - `src/`: a separate Python command line tool and simulation dashboard. The apps don't use it.
+  Its `agent` command lets [the website](../web/README.md) use it
 
 ---
 
@@ -70,6 +71,14 @@ This opens `..\windows_app\RailSeatHelper.exe`, which you can also double-click.
 bdrail dashboard --host 127.0.0.1 --port 8000
 ```
 Then open `http://127.0.0.1:8000` in your browser to configure journeys, manage encrypted passenger profiles, rehearse sold-out seat watching, and test browser payment notifications.
+
+### C. Agent for the Website
+```powershell
+bdrail agent --allow-origin https://your-site.example
+```
+Type the code it shows on the website's **Connect** page. It opens a real browser, holds the seats and leaves the OTP and
+payment to you. Keep its window open until you have paid. Use `bdrail --mock agent ...` to simulate instead.
+It answers only the address you allow, on this computer.
 
 ---
 

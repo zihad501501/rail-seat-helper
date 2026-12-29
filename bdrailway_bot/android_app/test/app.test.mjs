@@ -3,7 +3,7 @@
 // Usage: python android_app/build_apk.py --test
 //        node --test android_app/test/app.test.mjs
 //
-// It installs over, and then removes, any Rail Seat Helper already on that device, so use an emulator.
+// It installs over, and then removes, any RailPilot already on that device, so use an emulator.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const ADB = path.join(process.env.ANDROID_HOME || path.join(process.env.LOCALAPPDATA, 'Android', 'Sdk'), 'platform-tools', 'adb.exe');
-const APK = path.join(here, '..', 'build', 'test', 'RailSeatHelper-test.apk');
+const APK = path.join(here, '..', 'build', 'test', 'RailPilot-test.apk');
 const APP = 'com.bdrailway.seathelper';
 const PORT = 9377;
 const TURNA = { name: 'TURNA (742)', classes: { F_BERTH: { KA: ['oo.oo', 'xx.oo'] }, S_CHAIR: { JA: ['ooooo'] } } };

@@ -1,0 +1,6 @@
+tests
+playwright.config.ts
+vitest.config.mts
+test-results
+playwright-report
+.env*

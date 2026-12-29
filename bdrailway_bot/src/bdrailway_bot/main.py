@@ -53,7 +53,7 @@ from bdrailway_bot.utils.time import now_bd, to_bd
 
 console = Console()
 logger = get_logger(__name__)
-WINDOWS_APP = Path(__file__).resolve().parents[3] / "windows_app" / "RailSeatHelper.exe"
+WINDOWS_APP = Path(__file__).resolve().parents[3] / "windows_app" / "RailPilot.exe"
 
 
 class AppContext:
@@ -96,7 +96,9 @@ class AppContext:
 @click.option("--verbose", "-v", is_flag=True, help="Enable verbose logging")
 @click.pass_context
 def cli(ctx, mock, live_browser, live_engine, open_time, auto_continue, config_path, verbose):
-    """Bangladesh Railway Personal Booking Assistant.
+    """RailPilot. Your Journey. Your Control.
+
+    Railway journey and booking assistant for Bangladesh Railway. Unofficial.
 
     Use --live-browser for real visible browser booking up to payment,
     'bdrail desktop' for the Windows app, or --mock to simulate.
@@ -589,14 +591,84 @@ def dashboard(ctx, host, port):
     run_dashboard(host=host, port=port, config_path=ctx.obj.config_path)
 
 
+def _check_origins(_ctx, _param, value):
+    from bdrailway_bot.agent.server import check_origin
+
+    try:
+        return [check_origin(origin) for origin in value]
+    except ValueError as e:
+        raise click.BadParameter(str(e)) from e
+
+
+@cli.command()
+@click.option(
+    "--allow-origin",
+    "origins",
+    multiple=True,
+    required=True,
+    callback=_check_origins,
+    help="Address of the website that may use the agent, e.g. https://example.com",
+)
+@click.option("--port", default=8765, type=click.IntRange(1024, 65535), help="Port on 127.0.0.1")
+@click.pass_context
+def agent(ctx, origins, port):
+    """Let the website use this tool, on this computer only.
+
+    Real browser by default. Use 'bdrail --mock agent ...' to simulate.
+    """
+    import uvicorn
+
+    from bdrailway_bot.agent.runner import AgentRunner, SimulatedRailway
+    from bdrailway_bot.agent.server import Pairing, create_app
+
+    app = ctx.obj
+    credentials = None
+    if app.provider.is_simulation:
+        provider = SimulatedRailway()
+    else:
+        provider = app.provider
+        if not isinstance(provider, PlaywrightRailwayClient):
+            provider = PlaywrightRailwayClient(browser_config=app.config.browser)
+        provider.open_time = None  # The agent waits for the opening itself.
+        credentials = CredentialManager(SecretManager(), app.config.account.username)
+    runner = AgentRunner(
+        provider,
+        credentials,
+        poll_seconds=app.config.automation.poll_interval_seconds,
+        notifier=WindowsNotifier(enabled=app.config.notifications.app_notifications_enabled),
+    )
+    if not provider.is_simulation:
+        provider.set_status_listener(runner.report)
+
+    mode = "SIMULATION: seats are invented" if provider.is_simulation else "real browser"
+    console.print(f"[bold]RailPilot agent on http://127.0.0.1:{port}[/bold] ({mode})")
+    console.print(f"Allowed website: {', '.join(origins)}")
+    console.print("Keep this window open. Press Ctrl+C to quit.")
+    pairing = Pairing(
+        lambda code: console.print(
+            f"Pairing code: [bold yellow]{code[:4]} {code[4:]}[/bold yellow]", highlight=False
+        )
+    )
+    uvicorn.run(
+        create_app(runner, pairing, origins, port),
+        host="127.0.0.1",
+        port=port,
+        log_level="warning",
+        server_header=False,
+    )
+
+
 @cli.command()
 def desktop():
-    """Open the Windows app, RailSeatHelper.exe."""
-    if not WINDOWS_APP.exists():
+    """Open the RailPilot Windows app."""
+    # Copies built before the new name are still called RailSeatHelper.exe.
+    names = (WINDOWS_APP, WINDOWS_APP.with_name("RailSeatHelper.exe"))
+    windows_app = next((path for path in names if path.exists()), None)
+    if windows_app is None:
         raise click.ClickException(
-            "RailSeatHelper.exe is not built. Run: python windows_app/build_windows_exe.py"
+            "RailPilot.exe is not built. Run: python windows_app/build_windows_exe.py"
         )
-    subprocess.Popen([str(WINDOWS_APP)])
+    subprocess.Popen([str(windows_app)])
 
 
 if __name__ == "__main__":

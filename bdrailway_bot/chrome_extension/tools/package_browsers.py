@@ -15,11 +15,11 @@ EXT = Path(__file__).resolve().parent.parent
 OUT = EXT.parent.parent / "extension"
 BROWSERS = {"chrome": "Google Chrome", "brave": "Brave", "edge": "Microsoft Edge"}
 
-INSTALL = """Rail Seat Helper for {name}
+INSTALL = """RailPilot for {name}
 
 1. Open {browser}://extensions and turn on Developer mode.
 2. Press "Load unpacked" and choose this folder. Keep the folder where it is afterwards.
-3. Press the puzzle icon in the toolbar and pin Rail Seat Helper.
+3. Press the puzzle icon in the toolbar and pin RailPilot.
 
 After an update, press the round arrow on its card in {browser}://extensions.
 """
@@ -59,7 +59,7 @@ def main() -> None:
         guide = INSTALL.format(name=name, browser=browser)
         own = files | {"INSTALL.txt": guide.encode()}
         write(OUT / browser, own)
-        (OUT / f"RailSeatHelper-{browser}.zip").write_bytes(zipped(own))
+        (OUT / f"RailPilot-{browser}.zip").write_bytes(zipped(own))
         print(f"built {OUT / browser}")
 
 

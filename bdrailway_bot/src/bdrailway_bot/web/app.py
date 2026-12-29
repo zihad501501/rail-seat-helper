@@ -36,7 +36,7 @@ from bdrailway_bot.utils.logging import get_logger
 from bdrailway_bot.utils.time import now_bd, to_bd
 
 # The dashboard only ever runs against MockRailwayClient: live access does not exist yet.
-app = FastAPI(title="BD Railway Booking Dashboard (simulation)")
+app = FastAPI(title="RailPilot dashboard (simulation)")
 TEMPLATES_DIR = Path(__file__).parent / "templates"
 templates = Jinja2Templates(directory=str(TEMPLATES_DIR))
 templates.env.filters["bd_time"] = lambda dt: to_bd(dt).strftime("%Y-%m-%d %H:%M")
