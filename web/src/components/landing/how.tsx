@@ -39,8 +39,8 @@ export function Morning() {
   const { t } = useT();
   return (
     <section className="border-t bg-surface">
-      <div className={`${WRAP} grid gap-x-16 gap-y-10 py-20 sm:py-28 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]`}>
-        <div className="lg:sticky lg:top-28 lg:self-start"><h2 className="text-3xl sm:text-4xl">{t.landing.howTitle}</h2><p className="mt-4 text-soft">{t.landing.howLead}</p></div>
+      <div className={`${WRAP} grid gap-x-16 gap-y-10 py-20 sm:py-28 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,2fr)]`}>
+        <div className="lg:sticky lg:top-28 lg:self-start"><h2 className="text-3xl sm:text-4xl lg:text-3xl xl:text-4xl"><span className="text-pretty">{t.landing.howTitle}</span></h2><p className="mt-4 text-soft">{t.landing.howLead}</p></div>
         <ol>{t.landing.steps.map((step, i) => (
           <li key={step.title} className="grid gap-x-8 gap-y-1 border-t py-7 first:border-0 first:pt-0 sm:grid-cols-[12rem_1fr]">
             <p className={cx('display text-xl sm:text-2xl', i === 2 ? 'text-signal-ink' : 'text-soft')}>{step.time}</p>

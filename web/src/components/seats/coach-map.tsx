@@ -84,7 +84,7 @@ export function CoachMap({ coach, rows, booked, wanted, count, onToggle }: {
 
 type Look = 'free' | 'booked' | 'unknown' | 'chosen' | 'backup';
 const LOOKS: Record<Look, string> = {
-  free: 'fill-raised stroke-brand group-hover:fill-tint', booked: 'fill-sunken stroke-line', unknown: 'fill-raised stroke-line-strong [stroke-dasharray:2_2] group-hover:fill-tint', chosen: 'fill-brand stroke-brand', backup: 'fill-tint stroke-brand [stroke-dasharray:4_3]',
+  free: 'fill-raised stroke-brand group-hover:fill-tint', booked: 'fill-sunken stroke-line dark:fill-line dark:stroke-line', unknown: 'fill-raised stroke-line-strong [stroke-dasharray:2_2] group-hover:fill-tint', chosen: 'fill-brand stroke-brand', backup: 'fill-tint stroke-brand [stroke-dasharray:4_3]',
 };
 /** A seat from above: cushion between two armrests, with the backrest at the edge. */
 function Chair({ look }: { look: Look }) {
