@@ -176,6 +176,10 @@ class PlaywrightRailwayClient:
         self._password = ""
         self._clock_offset_ms = 0
 
+    def set_status_listener(self, listener: Callable[[str], None]) -> None:
+        """Send progress messages to `listener` from now on."""
+        self._on_status = listener
+
     def _emit(self, message: str) -> None:
         self._logger.info(message)
         if self._on_status:

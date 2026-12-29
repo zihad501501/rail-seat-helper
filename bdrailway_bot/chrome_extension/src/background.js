@@ -1,5 +1,5 @@
 // Owns the saved state, the saved sign-in, reminders and alerts. Runs in Chrome, Brave, Edge and both apps.
-importScripts('core.js', 'vault.js', 'railway-data.js', 'railway.js');
+importScripts('core.js', 'vault.js', 'railway-data.js', 'railway.js', 'web-link.js');
 
 const ACTIVE = new Set(['armed', 'watching']);
 const NIGHT_MS = 12 * 60 * SeatCore.MINUTE;
@@ -134,7 +134,7 @@ async function start(settings) {
   await clearReminders();
   await chrome.storage.local.set({ settings });
   await updateRun({
-    status: armed ? 'armed' : 'watching', tabId: tab.id, openAt, errors: 0, lastCheck: now, held: [], log: [],
+    status: armed ? 'armed' : 'watching', tabId: tab.id, startedAt: now, openAt, errors: 0, lastCheck: now, held: [], log: [],
     trip: `${settings.from} to ${settings.to}, ${SeatCore.toSiteDate(settings.date)}`,
     message: armed ? 'Signing in early & waiting for tickets to open.' : 'Looking for seats.',
   });
@@ -389,7 +389,38 @@ const handlers = {
   soundDone: () => chrome.offscreen.closeDocument().catch(() => {}),
 };
 
+// Only browsers that can add scripts to a page can connect a website. The two apps can't, and don't load WebLink.
+if (globalThis.WebLink && chrome.scripting && chrome.permissions) {
+  Object.assign(handlers, WebLink.create({
+    core: SeatCore, railway: Railway, data: RAILWAY_DATA,
+    ext: {
+      getRun,
+      start: handlers.start,
+      plan: readPlan,
+      ways: findWays,
+      endJob,
+      stop: handlers.stop,
+      loginStatus: handlers.loginStatus,
+      testAlert: handlers.testPaymentNotification,
+      async showTab() {
+        const run = await getRun();
+        if (run.tabId) await focusTab(run.tabId);
+      },
+      // Only a finished run can be cleared. One still going has to be stopped first.
+      clearRun: () => inTurn(async () => {
+        if (ACTIVE.has((await getRun()).status)) return;
+        await chrome.storage.local.set({ run: { status: 'idle' } });
+        await showBadge({ status: 'idle' });
+      }),
+    },
+  }).handlers);
+}
+
+// A connected website may only send 'web' messages. Everything else is for the extension's own pages and the railway site.
+const fromWebsite = ({ tab, origin }) => Boolean(tab && /^https?:/.test(origin || '') && origin !== SeatCore.SITE);
+
 chrome.runtime.onMessage.addListener((msg, sender, reply) => {
+  if (msg?.type !== 'web' && fromWebsite(sender)) return false;
   const handler = handlers[msg?.type];
   if (!handler) return false;
   Promise.resolve(handler(msg, sender)).then(

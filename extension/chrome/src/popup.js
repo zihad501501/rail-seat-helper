@@ -471,6 +471,40 @@ async function init() {
     if (c.run || c.trains || c.seatMaps || c.plan || c.opens || c.watch || c.ways) render();
   });
   render();
+  renderWeb(tab).catch(() => {}); // Pages the browser protects can't be looked at.
+}
+
+// Offers to connect the page behind this popup, when it says it is the Rail Seat Helper website.
+async function renderWeb(tab) {
+  if (!chrome.scripting || !chrome.permissions || !/^https?:/.test(tab?.url || '')) return;
+  const { origin, protocol, hostname, host } = new URL(tab.url);
+  const [{ result: ours }] = await chrome.scripting.executeScript({
+    target: { tabId: tab.id }, func: () => Boolean(document.querySelector('meta[name="rail-seat-helper"]')),
+  });
+  if (!ours) return;
+  const { webOrigins = [] } = await chrome.storage.local.get('webOrigins');
+  const on = webOrigins.includes(origin);
+  el('web-title').textContent = on ? 'Website connected' : 'Connect this website';
+  el('web-text').textContent = on ? `${host} can start and stop bookings here and see how they go.`
+    : `${host} will be able to start and stop bookings here and see how they go. It can never see your password. Connect only a site you trust.`;
+  el('web-button').textContent = on ? 'Disconnect' : 'Connect this website';
+  el('web-button').onclick = async () => {
+    if (on) await chrome.runtime.sendMessage({ type: 'webDisconnect', origin });
+    else {
+      // The browser only shows its question straight after the press, so nothing is waited for before it.
+      const told = chrome.runtime.sendMessage({ type: 'webConnect', origin, tabId: tab.id });
+      const yes = await chrome.permissions.request({ origins: [`${protocol}//${hostname}/*`] });
+      const { problems } = await told;
+      const reply = problems || !yes ? { problems } : await chrome.runtime.sendMessage({ type: 'webConnect', origin, tabId: tab.id });
+      if (!reply.ok) {
+        el('web-problem').hidden = false;
+        el('web-problem').textContent = reply.problems?.[0] || 'Not connected. The browser needs your permission for this site.';
+        return;
+      }
+    }
+    await renderWeb(tab);
+  };
+  el('web').hidden = false;
 }
 
 init();

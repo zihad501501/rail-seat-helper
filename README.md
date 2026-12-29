@@ -12,8 +12,18 @@ It is unofficial, for personal use with your own railway account.
 | Windows PC | `windows_app/RailSeatHelper.exe` | [windows_app/README.md](windows_app/README.md) |
 | Chrome, Brave or Edge | `extension/chrome`, `brave` or `edge` | [extension/README.md](extension/README.md) |
 
-All three have the same screens and do the same job. Use only one for a booking. Two at once can sign each other
+The apps and the extension have the same screens and do the same job. Use only one for a booking. Two at once can sign each other
 out or make the railway site ask you to slow down.
+
+## The website
+
+[web/](web/README.md) is a website in English and বাংলা for planning trips, choosing seats, practising and following a
+booking. It can't reach the railway by itself: the extension (1.7.0 or later) or the Python agent does the booking on your
+own computer. In the extension, press **Connect this website** while the site is open.
+
+- [Put it online](DEPLOYMENT_GUIDE.md) and [how it is built](ARCHITECTURE.md)
+- [What it can and can't do](FEATURES_AND_LIMITATIONS.md)
+- [Test report](TEST_REPORT.md) and [security report](SECURITY_AUDIT_REPORT.md)
 
 ## Set up a booking
 
@@ -46,5 +56,5 @@ Do this at least 15 minutes before the opening.
 
 ## For changing the code
 
-Everything is made from [bdrailway_bot/](bdrailway_bot/README.md). The three folders above hold only finished
-copies, so changes made there are lost at the next build.
+The apps and the extension are made from [bdrailway_bot/](bdrailway_bot/README.md). The three folders in the table hold
+only finished copies, so changes made there are lost at the next build.

@@ -14,5 +14,7 @@ node --test chrome_extension/tests/*.test.js
 .\.venv\Scripts\python.exe chrome_extension\tests\e2e.py "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
 ```
 
+`tests/web_e2e.py` runs the extension together with the website in `web/`. Its first lines say how.
+
 `tools/build_timetable.py` makes `src/railway-data.js` from the railway's published timetable.
 `tools/package_browsers.py` writes the finished copies to the top-level `extension` folder.

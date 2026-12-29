@@ -2,11 +2,12 @@
   "manifest_version": 3,
   "name": "Rail Seat Helper",
   "short_name": "Rail Seat Helper",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "description": "Unofficial. Signs in early and holds the seats you chose when tickets open on eticket.railway.gov.bd. You pay.",
   "minimum_chrome_version": "116",
-  "permissions": ["storage", "alarms", "notifications", "offscreen", "power"],
+  "permissions": ["storage", "alarms", "notifications", "offscreen", "power", "activeTab", "scripting"],
   "host_permissions": ["https://eticket.railway.gov.bd/*"],
+  "optional_host_permissions": ["https://*/*", "http://localhost/*", "http://127.0.0.1/*"],
   "background": { "service_worker": "src/background.js" },
   "content_scripts": [
     {

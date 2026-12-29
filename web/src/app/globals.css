@@ -1,0 +1,196 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* ---------- Colour ----------
+   Light is a day train: bottle-green coaches, painted yellow nameboards, a pale sky.
+   Dark is the same train at night: blue-black outside, and platform lamps for anything to press.
+   The two share names, not values. Even the colour of a button changes. */
+:root {
+  --canvas: #f2f4ec;
+  --surface: #fdfdf9;
+  --raised: #ffffff;
+  --sunken: #e6eadd;
+  --line: #d3d9c8;
+  --line-strong: #87937f;
+  --ink: #15231c;
+  --soft: #4e5e54;
+  --action: #0c5a42;
+  --action-hover: #08462f;
+  --action-ink: #ffffff;
+  --link: #0b5f45;
+  --tint: #dcebdd;
+  --tint-ink: #0a4632;
+  --board: #f6c61e;
+  --board-ink: #1c190c;
+  --board-soft: #fcefbb;
+  --coach: #0b4a37;
+  --coach-deep: #07362a;
+  --coach-ink: #eef4e6;
+  --coach-soft: #a9c8b5;
+  --good: #156b43;
+  --good-tint: #d8eddc;
+  --bad: #a92a1b;
+  --bad-tint: #f9e1da;
+  --warn: #7a5200;
+  --warn-tint: #fdedc0;
+  --shadow: 0 1px 2px rgb(24 45 33 / .06), 0 10px 28px -14px rgb(24 45 33 / .22);
+  --shadow-high: 0 2px 6px rgb(24 45 33 / .08), 0 28px 64px -20px rgb(24 45 33 / .38);
+  color-scheme: light;
+}
+[data-theme="dark"] {
+  --canvas: #0d1519;
+  --surface: #142026;
+  --raised: #1b2a31;
+  --sunken: #091014;
+  --line: #263840;
+  --line-strong: #64808a;
+  --ink: #e8eee9;
+  --soft: #9fb2b3;
+  --action: #f2bf3a;
+  --action-hover: #ffd264;
+  --action-ink: #1d1604;
+  --link: #8fd3b6;
+  --tint: #1d3a35;
+  --tint-ink: #b3e4cf;
+  --board: #e9b72f;
+  --board-ink: #1a1404;
+  --board-soft: #3a3012;
+  --coach: #0a1216;
+  --coach-deep: #060b0e;
+  --coach-ink: #dfe8e3;
+  --coach-soft: #7f979a;
+  --good: #7fd3a4;
+  --good-tint: #15352a;
+  --bad: #ff9c88;
+  --bad-tint: #41201b;
+  --warn: #f3c969;
+  --warn-tint: #372b10;
+  --shadow: 0 0 0 1px rgb(255 255 255 / .02), 0 12px 30px -14px rgb(0 0 0 / .7);
+  --shadow-high: 0 0 0 1px rgb(255 255 255 / .05), 0 30px 70px -18px rgb(0 0 0 / .85);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-*: initial;
+  --color-white: #fff;
+  --color-black: #000;
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-sunken: var(--sunken);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-soft: var(--soft);
+  --color-action: var(--action);
+  --color-action-hover: var(--action-hover);
+  --color-action-ink: var(--action-ink);
+  --color-link: var(--link);
+  --color-tint: var(--tint);
+  --color-tint-ink: var(--tint-ink);
+  --color-board: var(--board);
+  --color-board-ink: var(--board-ink);
+  --color-board-soft: var(--board-soft);
+  --color-coach: var(--coach);
+  --color-coach-deep: var(--coach-deep);
+  --color-coach-ink: var(--coach-ink);
+  --color-coach-soft: var(--coach-soft);
+  --color-good: var(--good);
+  --color-good-tint: var(--good-tint);
+  --color-bad: var(--bad);
+  --color-bad-tint: var(--bad-tint);
+  --color-warn: var(--warn);
+  --color-warn-tint: var(--warn-tint);
+
+  --font-sans: var(--font-geist), var(--font-anek), system-ui, sans-serif;
+
+  /* Type: a 1.25 scale, tight at the top and open at the bottom. */
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.45;
+  --text-sm: 0.9063rem;
+  --text-sm--line-height: 1.5;
+  --text-base: 1rem;
+  --text-base--line-height: 1.6;
+  --text-lg: 1.1875rem;
+  --text-lg--line-height: 1.5;
+  --text-xl: 1.4375rem;
+  --text-xl--line-height: 1.3;
+  --text-2xl: 1.8125rem;
+  --text-2xl--line-height: 1.2;
+  --text-3xl: 2.375rem;
+  --text-3xl--line-height: 1.12;
+  --text-4xl: 3.125rem;
+  --text-4xl--line-height: 1.05;
+  --text-5xl: 4.25rem;
+  --text-5xl--line-height: 1;
+
+  /* Corners say what a thing is: tight for controls, wider for surfaces, square for printed boards. */
+  --radius-board: 4px;
+  --radius-control: 9px;
+  --radius-surface: 16px;
+  --radius-window: 26px;
+
+  --shadow-lift: var(--shadow);
+  --shadow-high: var(--shadow-high);
+
+  --ease-settle: cubic-bezier(.2, .8, .2, 1);
+}
+
+@layer base {
+  * { border-color: var(--line); }
+  html { background: var(--canvas); scroll-padding-top: 5.5rem; -webkit-text-size-adjust: 100%; }
+  body { background: var(--canvas); color: var(--ink); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+  h1, h2, h3 { font-weight: 600; letter-spacing: -.022em; text-wrap: balance; }
+  p { text-wrap: pretty; }
+  /* Bangla letters hang from a headline and have marks above and below it, so they need more room and no squeezing. */
+  :lang(bn) :is(h1, h2, h3) { letter-spacing: 0; line-height: 1.32; }
+  :lang(bn) h1 { line-height: 1.24; }
+  :lang(bn) body, :lang(bn) p { line-height: 1.72; }
+  :lang(bn) { font-size: 1.01em; }
+  a { color: inherit; }
+  button:not(:disabled), [role="button"]:not([aria-disabled="true"]), summary, label:has(input[type="checkbox"], input[type="radio"]) { cursor: pointer; }
+  :focus-visible { outline: 2.5px solid var(--focus, var(--link)); outline-offset: 2px; }
+  ::selection { background: var(--board); color: var(--board-ink); }
+  .on-coach { --focus: var(--board); }
+}
+
+@layer utilities {
+  .nums { font-variant-numeric: tabular-nums; }
+  .thin-scroll { scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+  .no-scrollbar { scrollbar-width: none; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+}
+
+/* Colours glide when the theme changes, but only then, so nothing lags behind the pointer. */
+html.theme-moving, html.theme-moving * { transition: background-color .35s, border-color .35s, color .35s, fill .35s !important; }
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+
+/* ---------- The train window ---------- */
+.window-pane { box-shadow: inset 0 0 0 5px var(--coach-deep), inset 0 0 0 7px rgb(255 255 255 / .16), inset 0 14px 26px -8px rgb(0 0 0 / .55); }
+.shutter { background: repeating-linear-gradient(180deg, #2b5a49 0 7px, #1a4335 7px 9px, #356654 9px 11px); }
+[data-theme="dark"] .shutter { background: repeating-linear-gradient(180deg, #22333a 0 7px, #121d22 7px 9px, #2b3f47 9px 11px); }
+@keyframes shutter-up { to { transform: translateY(-101%); } }
+@keyframes scenery { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(var(--travel), 0, 0); } }
+.shutter { animation: shutter-up 1.1s cubic-bezier(.7, 0, .2, 1) forwards; }
+.scenery { animation: scenery 48s cubic-bezier(.35, 0, .65, 1) infinite alternate; }
+
+@keyframes shimmer { to { background-position: -200% 0; } }
+.skeleton { border-radius: 6px; background: linear-gradient(90deg, var(--sunken) 25%, var(--line) 50%, var(--sunken) 75%) 0 0 / 200% 100%; animation: shimmer 1.6s linear infinite; }
+@keyframes running-light { from { transform: translateX(-100%); } to { transform: translateX(340%); } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+  .scenery { animation: none; }
+}
+
+@keyframes page-enter { from { opacity: 0; transform: translateY(8px); } }
+.page-enter { animation: page-enter .28s cubic-bezier(.2, .8, .2, 1); }
+
+/* Two rails over sleepers, in the current text colour. */
+.track {
+  background:
+    linear-gradient(currentColor 0 0) 0 4px / 100% 2px no-repeat,
+    linear-gradient(currentColor 0 0) 0 12px / 100% 2px no-repeat,
+    repeating-linear-gradient(90deg, color-mix(in srgb, currentColor 45%, transparent) 0 3px, transparent 3px 11px);
+}

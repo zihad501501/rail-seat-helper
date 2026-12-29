@@ -27,6 +27,8 @@ body { width: 380px; margin: 0; padding: 16px; background: var(--bg); color: var
 h1 { margin: 0; font-size: 18px; }
 p { margin: 0; }
 form, section { display: grid; gap: 12px; }
+#web { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
+#web h1 { font-size: 15px; }
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .route { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: end; }
 .route label { display: grid; gap: 4px; min-width: 0; font-weight: 600; }
