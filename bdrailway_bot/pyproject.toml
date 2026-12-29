@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "bdrailway-bot"
 version = "1.0.0"
-description = "Bangladesh Railway Personal Ticket Booking Automation Bot"
+description = "RailPilot: railway journey and booking assistant for Bangladesh Railway"
 requires-python = ">=3.12"
 readme = "README.md"
 license = {text = "MIT"}

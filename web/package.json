@@ -1,8 +1,8 @@
 {
-  "name": "rail-seat-helper-web",
+  "name": "railpilot-web",
   "version": "1.0.0",
   "private": true,
-  "description": "Bilingual web app for Rail Seat Helper",
+  "description": "Bilingual web app for RailPilot",
   "license": "MIT",
   "engines": {
     "node": ">=20.9"

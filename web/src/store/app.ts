@@ -37,14 +37,13 @@ export interface Prefs {
   engine: EngineKind;
   sound: boolean;
   browserNotifications: boolean;
-  sidebarNarrow: boolean;
 }
 
 export const EMPTY_TRIP: BookingSettings = {
   from: '', to: '', date: '', openTime: '08:00', seats: 1, allowFewer: false, window: false, autoContinue: true, notifyOnPayment: true,
   passengers: [], classes: [], trains: [], wanted: [],
 };
-const DEFAULT_PREFS: Prefs = { engine: 'extension', sound: true, browserNotifications: false, sidebarNarrow: false };
+const DEFAULT_PREFS: Prefs = { engine: 'extension', sound: true, browserNotifications: false };
 
 /** Seat names belong to one train and class, so changing either makes the chosen ones meaningless. */
 const planKey = (s: BookingSettings) => `${s.trains[0] ?? ''}|${s.classes[0] ?? ''}`;

@@ -95,7 +95,7 @@ def create_app(
         await runner.close()
 
     app = FastAPI(
-        title="Rail Seat Helper agent",
+        title="RailPilot agent",
         docs_url=None,
         redoc_url=None,
         openapi_url=None,

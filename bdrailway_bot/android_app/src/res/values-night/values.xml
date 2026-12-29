@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="bg">#14202C</color>
-    <color name="ink">#E8EFF5</color>
-    <color name="accent">#7DB7E6</color>
+    <color name="bg">#0B0E19</color>
+    <color name="ink">#ECEEF8</color>
+    <color name="accent">#8CA4FF</color>
     <style name="App" parent="@android:style/Theme.DeviceDefault.NoActionBar">
         <item name="android:windowBackground">@color/bg</item>
     </style>

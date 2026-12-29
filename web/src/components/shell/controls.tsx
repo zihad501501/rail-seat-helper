@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { AnimatePresence, motion } from 'motion/react';
-import { MoonIcon, SunIcon } from '@phosphor-icons/react';
+import { MoonIcon, SunIcon, TranslateIcon } from '@phosphor-icons/react';
 import { LOCALES } from '@/i18n/config';
 import { useT } from '@/i18n/context';
 import { cx } from '@/lib/cx';
@@ -24,16 +24,15 @@ export function ThemeButton({ className }: { className?: string }) {
 }
 
 const NAMES = { en: 'English', bn: 'বাংলা' };
-/** Both languages in their own script, with the current one marked. */
-export function LanguageSwitch({ className, onCoach }: { className?: string; onCoach?: boolean }) {
-  const { t, locale } = useT();
+/** One press to the other language, named in its own script. */
+export function LanguageSwitch({ className }: { className?: string }) {
+  const { locale } = useT();
   const path = usePathname();
+  const other = LOCALES.find((l) => l !== locale)!;
   return (
-    <nav aria-label={t.common.language} className={cx('flex items-center text-sm', className)}>
-      {LOCALES.map((l) => (
-        <Link key={l} href={path.replace(/^\/(en|bn)(?=\/|$)/, `/${l}`)} lang={l} hrefLang={l} replace scroll={false} aria-current={l === locale ? 'true' : undefined}
-          className={cx('grid min-h-11 place-items-center px-2 underline-offset-[7px] transition-colors', l === locale ? 'font-medium underline decoration-board decoration-[3px]' : onCoach ? 'text-coach-soft hover:text-coach-ink' : 'text-soft hover:text-ink')}>{NAMES[l]}</Link>
-      ))}
-    </nav>
+    <Link href={path.replace(/^\/(en|bn)(?=\/|$)/, `/${other}`)} lang={other} hrefLang={other} replace scroll={false}
+      className={cx('inline-flex min-h-10 items-center gap-1.5 rounded-control px-2.5 text-sm font-medium transition-colors hover:bg-sunken', className)}>
+      <TranslateIcon size={17} aria-hidden className="text-soft max-sm:hidden" />{NAMES[other]}
+    </Link>
   );
 }

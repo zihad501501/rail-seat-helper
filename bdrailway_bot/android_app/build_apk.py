@@ -1,4 +1,4 @@
-"""Builds RailSeatHelper.apk with the Android SDK tools alone. Needs no Gradle and no internet.
+"""Builds RailPilot.apk with the Android SDK tools alone. Needs no Gradle and no internet.
 
 Usage: python android_app/build_apk.py          the real app, into the android_app folder next to this project
        python android_app/build_apk.py --test   a test app that shows a fake railway site, into build/
@@ -18,7 +18,7 @@ HERE = Path(__file__).resolve().parent
 EXT = HERE.parent / "chrome_extension"
 SRC = HERE / "src"
 BUILD = HERE / "build"
-OUT = HERE.parent.parent / "android_app" / "RailSeatHelper.apk"
+OUT = HERE.parent.parent / "android_app" / "RailPilot.apk"
 # Updates only install over the old app when signed with this same key, so keep a copy of the file.
 KEYSTORE = BUILD / "rail_helper_release.jks"
 KEY_PASSWORD_FILE = BUILD / "rail_helper_release.password"
@@ -100,7 +100,7 @@ def build(test: bool) -> Path:
         kind = ["-alias", "bdrail", "-keyalg", "RSA", "-keysize", "2048", "-validity", "10000"]
         keytool = java / "bin" / "keytool.exe"
         run(keytool, "-genkeypair", *store, *kind, "-dname", "CN=Rail Seat Helper")
-    out = work / "RailSeatHelper-test.apk" if test else OUT
+    out = work / "RailPilot-test.apk" if test else OUT
     out.parent.mkdir(parents=True, exist_ok=True)
     key = ["--ks", KEYSTORE, "--ks-pass", f"pass:{password}", "--ks-key-alias", "bdrail"]
     signer = tools / "apksigner.bat"

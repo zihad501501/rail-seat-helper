@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Rail Seat Helper</string>
-    <color name="bg">#FFFFFF</color>
-    <color name="ink">#13232F</color>
-    <color name="accent">#1D5C8F</color>
+    <string name="app_name">RailPilot</string>
+    <color name="bg">#F5F6F9</color>
+    <color name="ink">#0F1531</color>
+    <color name="accent">#2142D6</color>
     <style name="App" parent="@android:style/Theme.DeviceDefault.Light.NoActionBar">
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:windowBackground">@color/bg</item>

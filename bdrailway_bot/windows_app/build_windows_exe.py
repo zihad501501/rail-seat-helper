@@ -1,4 +1,4 @@
-"""Builds RailSeatHelper.exe with the C# compiler that comes with Windows.
+"""Builds RailPilot.exe with the C# compiler that comes with Windows.
 
 Usage: python windows_app/build_windows_exe.py
 """
@@ -13,7 +13,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 EXT = HERE.parent / "chrome_extension"
-OUT = HERE.parent.parent / "windows_app" / "RailSeatHelper.exe"
+OUT = HERE.parent.parent / "windows_app" / "RailPilot.exe"
 CSC = Path(r"C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe")
 
 # A public key only. It keeps the extension's id the same on every PC, so Launcher.cs can open its page.

@@ -1,10 +1,12 @@
-# Features and limitations
+# RailPilot features and limitations
 
 ## Works
 
 | Feature | Notes |
 |---|---|
 | Trip planning | 269 stations and 164 trains, in either script, from the timetable saved on 12 December 2026 |
+| Train graph | Every train on a route, on the landing page, dashboard and planner. The train list shows the same data as a table |
+| Dashboard | Next trip, booking progress, what is connected, recent activity and past bookings |
 | Seat choice | With backups. Live plans through the extension |
 | Booking up to payment | Through the extension or agent. Live steps, countdown, stop, alerts |
 | Other tickets when sold out | Longer or joined tickets, through the extension |
@@ -27,9 +29,12 @@ check, a sign-in or the railway's request limits.
 - **The website can't book by itself.** Without the extension or agent it offers planning and practice only.
 - **Phones can plan and practise but can't book through the website**, because mobile Chrome has no extensions. Use the
   Android app. It has its own data and doesn't sync with the website.
-- **The Android and Windows apps are still 1.6.0.** Building them needs the Android SDK and Windows, which weren't
-  available. They don't need the website link, which is the main change in 1.7.0.
+- **The finished Android and Windows files are still 1.6.0**, with the old name and look. Their source has the new name and
+  compiles, but a release needs the original Android signing key, and Windows to run and check it. They don't need the
+  website link, which is the main change in 1.7.0.
 - **The extension isn't in the Chrome Web Store**, so people load it by hand.
+- **The agent is a prototype.** It needs a terminal and Python.
+- **The dashboard checks only the booking tool in use.** The other shows **Not in use**, not whether it is installed.
 - **The agent can't read live seat plans before the opening** and can't look for other tickets. Closing its window
   closes its browser too, so keep it open until you have paid.
 - **Paid and not paid are the person's own marks.** The railway offers no way to check them.

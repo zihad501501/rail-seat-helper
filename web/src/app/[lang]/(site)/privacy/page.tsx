@@ -12,9 +12,9 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 export default async function Privacy({ params }: Params) {
   const t = dictionary((await params).lang as Locale).privacy;
   return (
-    <article className="mx-auto max-w-3xl px-4 py-16 sm:px-8 sm:py-24">
-      <h1 className="text-4xl">{t.title}</h1><p className="mt-3 text-lg text-soft">{t.updated}</p>
-      {t.sections.map((s) => <section key={s.title} className="mt-10"><h2 className="text-xl">{s.title}</h2><p className="mt-2 text-soft">{s.body}</p></section>)}
+    <article className="mx-auto grid max-w-[84rem] gap-x-16 gap-y-10 px-4 py-14 sm:px-8 sm:py-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+      <header className="lg:sticky lg:top-28 lg:self-start"><h1 className="text-4xl">{t.title}</h1><p className="mt-3 text-lg text-soft">{t.updated}</p></header>
+      <div>{t.sections.map((s) => <section key={s.title} className="grid gap-x-8 gap-y-2 border-t py-7 first:border-0 first:pt-0 md:grid-cols-[15rem_1fr]"><h2 className="text-lg">{s.title}</h2><p className="max-w-[62ch] text-soft">{s.body}</p></section>)}</div>
     </article>
   );
 }

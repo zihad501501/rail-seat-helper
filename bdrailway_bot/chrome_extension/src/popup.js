@@ -474,7 +474,7 @@ async function init() {
   renderWeb(tab).catch(() => {}); // Pages the browser protects can't be looked at.
 }
 
-// Offers to connect the page behind this popup, when it says it is the Rail Seat Helper website.
+// Offers to connect the page behind this popup, when it says it is the RailPilot website.
 async function renderWeb(tab) {
   if (!chrome.scripting || !chrome.permissions || !/^https?:/.test(tab?.url || '')) return;
   const { origin, protocol, hostname, host } = new URL(tab.url);

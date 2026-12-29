@@ -61,7 +61,7 @@ const RULES: Rule[] = [
   [/^Enter the time tickets open\.$/, () => 'টিকিট ছাড়ার সময় দিন।'],
   [/^Choose at least one class\.$/, () => 'অন্তত একটি শ্রেণি বাছুন।'],
   [/^Choose 1 to (\d+) seats\.$/, (max) => `১ থেকে ${n(max)}টি আসন বাছুন।`],
-  [/^Signed in\. Go back to Rail Seat Helper to set up your booking\.$/, () => 'সাইন ইন হয়েছে। বুকিং সাজাতে রেল সিট হেলপারে ফিরে যান।'],
+  [/^Signed in\. Go back to RailPilot to set up your booking\.$/, () => 'সাইন ইন হয়েছে। বুকিং সাজাতে RailPilot-এ ফিরে যান।'],
   // The Python agent
   [/^The agent cannot read a seat plan before the opening\.$/, () => 'টিকিট ছাড়ার আগে এজেন্ট আসন বিন্যাস পড়তে পারে না।'],
   [/^Could not reach https:\/\/eticket\.railway\.gov\.bd/, () => 'রেলের সাইটে পৌঁছানো যায়নি।'],

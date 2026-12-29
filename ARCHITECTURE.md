@@ -1,4 +1,4 @@
-# Architecture
+# RailPilot architecture
 
 ```
  Vercel                      The person's own computer
@@ -23,7 +23,7 @@ explains, while a tool on the person's computer does the booking. No trip, name 
 | `web/` | The website. Next.js, TypeScript, Tailwind, Motion |
 | `bdrailway_bot/chrome_extension/` | The booking code, used by the extension and both apps. `src/web-link.js` and `src/bridge.js` connect a website |
 | `bdrailway_bot/src/bdrailway_bot/agent/` | The local agent. It reuses the existing Playwright client |
-| `bdrailway_bot/android_app/`, `windows_app/` | The existing apps, unchanged |
+| `bdrailway_bot/android_app/`, `windows_app/` | The two apps. Same behaviour as before, with the new name and colours |
 | `extension/`, `android_app/`, `windows_app/` | Finished copies for people to install |
 
 How the extension books is in [its design notes](bdrailway_bot/chrome_extension/docs/DESIGN.md), and the Python tool is
@@ -67,7 +67,14 @@ Only companions' names go to a booking tool. Phone and ID numbers never leave th
 
 ## Website layout
 
-- `src/app/[lang]/(site)`: landing, privacy, photo credits. `src/app/[lang]/app`: the planner.
+- `src/app/[lang]/(site)`: landing, privacy, credits. `src/app/[lang]/app`: the planner.
 - `src/i18n`: both dictionaries, and `engine-text.ts`, which turns the tools' English progress into Bangla.
 - `src/store`: saved data and the connected engine. `src/components/ui`: shared controls.
-- `src/app/globals.css`: colours, type and spacing for both themes.
+- `src/lib/graph.ts` turns the timetable into lines, and `src/components/graph` draws them.
+- `src/app/globals.css`: colours, type and spacing for both themes. See [web/README.md](web/README.md#design).
+
+## Names kept from before
+
+The product was called Rail Seat Helper. These internal names stay, because changing them would lose people's saved data or
+break installed copies: the message channel `rail-seat-helper/1`, the browser storage names, the Android package
+`com.bdrailway.seathelper`, the Windows data folder `RailSeatHelper`, the `bdrail` command and the repository's name.

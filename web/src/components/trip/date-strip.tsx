@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useId, useRef } from 'react';
+import { useId } from 'react';
 import { SeatCore } from '@/engine/vendor/core';
 import { fmt } from '@/i18n/config';
 import { useT } from '@/i18n/context';
@@ -11,46 +11,39 @@ import { saleState } from '@/lib/trip';
 import { inputClass } from '../ui/field';
 import { Skeleton } from '../ui/bits';
 
-/** Two weeks of dates, marked by whether the railway has likely opened them. */
+/** Two weeks as a small calendar. A bar under each day shows whether the railway has likely opened it. */
 export function DateStrip({ value, openTime, onChange }: { value: string; openTime: string; onChange: (iso: string) => void }) {
   const { t, locale } = useT();
   const now = useNow(60_000);
   const id = useId();
-  const box = useRef<HTMLDivElement>(null);
-  const today = now === null ? '' : SeatCore.bdDate(now);
-  useEffect(() => {
-    const row = box.current;
-    const on = row?.querySelector<HTMLElement>('[data-on]') ?? row?.querySelector<HTMLElement>('[data-next]');
-    if (row && on) row.scrollLeft = on.offsetLeft - row.clientWidth / 2 + on.clientWidth / 2;
-  }, [today]);
-  if (now === null) return <Skeleton className="h-28" />;
+  if (now === null) return <Skeleton className="h-48" />;
+  const today = SeatCore.bdDate(now);
   const dates = Array.from({ length: 14 }, (_, i) => addDays(today, i));
   const states = dates.map((d) => saleState(d, openTime, now));
   const next = states.indexOf('next') >= 0 ? states.indexOf('next') : states.indexOf('later');
+  const state = value ? saleState(value, openTime, now) : '';
+  const key = (look: string, name: string) => <span className="flex items-center gap-1.5"><i aria-hidden className={cx('h-1 w-3.5 rounded-full', look)} />{name}</span>;
   return (
     <div>
-      <div ref={box} role="radiogroup" aria-label={t.trip.date} className="thin-scroll relative -mx-1 flex gap-1.5 overflow-x-auto px-1 pt-1 pb-3">
+      <div role="radiogroup" aria-label={t.trip.date} className="grid grid-cols-7 gap-px overflow-hidden rounded-control border border-line-strong/55 bg-line">
+        {dates.slice(0, 7).map((iso) => <span key={iso} aria-hidden className="bg-canvas py-1 text-center text-xs text-soft">{dayParts(locale, iso).weekday}</span>)}
         {dates.map((iso, i) => {
           const part = dayParts(locale, iso);
           const on = iso === value;
           const label = i === next ? t.trip.opensNext : states[i] === 'open' ? t.trip.onSaleNow : '';
           return (
-            <label key={iso} data-on={on || undefined} data-next={i === next || undefined} className={cx(
-              'relative flex w-[4.9rem] shrink-0 flex-col items-center rounded-control border px-1 pt-2 pb-1.5 text-center transition-[background-color,border-color,transform] duration-150 active:scale-[.97] has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-link',
-              on ? 'border-action bg-action text-action-ink' : i === next ? 'border-board bg-board-soft' : 'border-line-strong/50 bg-raised hover:border-line-strong')}>
+            <label key={iso} className={cx('relative flex min-h-14 flex-col items-center justify-center pb-1.5 transition-colors has-focus-visible:z-10 has-focus-visible:outline-2 has-focus-visible:-outline-offset-2 has-focus-visible:outline-link', on ? 'bg-brand text-brand-ink' : 'bg-raised hover:bg-tint')}>
               <input type="radio" name={id} className="sr-only" checked={on} onChange={() => onChange(iso)} aria-label={`${dateLong(locale, iso)}${label ? `, ${label}` : ''}`} />
-              <span aria-hidden className={cx('text-xs', !on && 'text-soft')}>{i === 0 ? t.trip.today : part.weekday}</span>
-              <span aria-hidden className="nums text-xl font-semibold">{part.day}</span>
-              <span aria-hidden className={cx('text-xs', !on && 'text-soft')}>{part.month}</span>
-              <span aria-hidden className={cx('mt-0.5 min-h-[1.4em] text-[.72rem] leading-snug', on ? '' : i === next ? 'font-medium' : 'text-good')}>{label}</span>
+              <span aria-hidden className="figure text-lg leading-tight font-semibold">{part.day}</span>
+              <span aria-hidden className={cx('text-[.7rem] leading-tight', !on && 'text-soft')}>{i === 0 ? t.trip.today : i === 7 || part.day === dayParts(locale, `${iso.slice(0, 8)}01`).day ? part.month : ' '}</span>
+              <i aria-hidden className={cx('absolute inset-x-2 bottom-1 h-1 rounded-full', on && 'ring-1 ring-brand-ink/70', i === next ? 'bg-signal' : states[i] === 'open' ? 'bg-good' : 'bg-line')} />
             </label>
           );
         })}
       </div>
-      <div className="mt-1 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 text-sm">
-        <p className="text-soft">{value ? <><span className="font-medium text-ink">{dateLong(locale, value)}</span>{saleState(value, openTime, now) === 'past' ? `, ${t.home.passed}` : saleState(value, openTime, now) === 'open' ? `, ${t.trip.onSaleNow}` : `. ${fmt(t.trip.opensOn, { when: moment(locale, SeatCore.openingTime(value, openTime)) })}`}</> : t.trip.dateHint}</p>
-        <label className="flex items-center gap-2.5"><span className="text-soft">{t.trip.otherDate}</span><input type="date" min={today} value={value} onChange={(e) => { if (e.target.value) onChange(e.target.value); }} className={cx(inputClass(), 'nums !min-h-10 !w-auto !text-sm')} /></label>
-      </div>
+      <div className="mt-2.5 flex flex-wrap gap-x-4 gap-y-1 text-xs text-soft">{key('bg-good', t.trip.openNow)}{key('bg-signal', t.trip.opensNext)}{key('bg-line-strong/40', t.trip.opensLater)}</div>
+      <p className="mt-3 text-sm text-soft">{value ? <><span className="font-medium text-ink">{dateLong(locale, value)}</span>{state === 'past' ? `, ${t.home.passed}` : state === 'open' ? `, ${t.trip.onSaleNow}` : `. ${fmt(t.trip.opensOn, { when: moment(locale, SeatCore.openingTime(value, openTime)) })}`}</> : t.trip.dateHint}</p>
+      <label className="mt-3 flex items-center justify-between gap-3 text-sm"><span>{t.trip.otherDate}</span><input type="date" min={today} value={value} onChange={(e) => { if (e.target.value) onChange(e.target.value); }} className={cx(inputClass(), 'nums !min-h-10 !w-auto !text-sm')} /></label>
     </div>
   );
 }

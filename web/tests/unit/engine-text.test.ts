@@ -8,7 +8,7 @@ const read = (file: string) => readFileSync(join(src, file), 'utf8');
 
 /** The extension shows these itself, as system notifications or in its own window. The website never receives them. */
 const NOT_SENT = [
-  /^Plays the alert/, /^Check the seats, press/, /^Check them, then/, /^3 to 3/, /^Open Rail Seat Helper/, /^Sign in on the railway site so/, /^Keep this device on/,
+  /^Plays the alert/, /^Check the seats, press/, /^Check them, then/, /^3 to 3/, /^Open RailPilot/, /^Sign in on the railway site so/, /^Keep this device on/,
   /^Checking your early sign-in/, /^The railway tab was closed\. Start/, /^3\. Your booking is set up/, /^It was closed or restarted/, /^Connect from the extension/, /^Only secure websites/,
 ];
 

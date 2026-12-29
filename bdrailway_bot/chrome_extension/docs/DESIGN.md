@@ -1,4 +1,4 @@
-# Rail Seat Helper: design
+# RailPilot: design
 
 **Why:** popular trains (F_BERTH on Turna above all) sell out soon after a date opens.
 The extension does the clicking up to the point where seats are held, for one person

@@ -1,19 +1,19 @@
 import { cx } from '@/lib/cx';
 
-/** A seat seen from the side, whose base runs on as a rail. */
+/** A pilot's heading arrow, with the sleepers of a railway track cut through it. */
 export function Mark({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 32 32" className={className} aria-hidden>
-      <rect width="32" height="32" rx="7" fill="#f6c61e" />
-      <path d="M10.2 6.5v10.2a2.6 2.6 0 0 0 2.6 2.6h8.4" fill="none" stroke="#1c190c" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M4.5 25.5h23" stroke="#1c190c" strokeWidth="2.4" strokeLinecap="round" /><path d="M10 21.5v4M21 21.5v4" stroke="#1c190c" strokeWidth="2.2" />
+      <rect width="32" height="32" rx="7" fill="#2142d6" />
+      <path d="M16 4.2 26.6 27 16 22 5.4 27z" fill="#fff" stroke="#fff" strokeWidth="1.6" strokeLinejoin="round" />
+      <path d="M14.4 12.5h3.2M13.3 16.2h5.4M12.1 19.9h7.8" stroke="#2142d6" strokeWidth="1.7" />
     </svg>
   );
 }
-export function Logo({ name, className, narrow }: { name: string; className?: string; narrow?: boolean }) {
+export function Logo({ name, className, hideName }: { name: string; className?: string; hideName?: string }) {
   return (
-    <span className={cx('inline-flex items-center gap-2.5 text-base font-semibold tracking-tight', className)}>
-      <Mark className="size-8 shrink-0" /><span className={cx('whitespace-nowrap', narrow && 'sr-only')}>{name}</span>
+    <span className={cx('inline-flex items-center gap-2.5', className)}>
+      <Mark className="size-7.5 shrink-0" /><span className={cx('display text-lg whitespace-nowrap', hideName)}>{name}</span>
     </span>
   );
 }

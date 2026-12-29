@@ -617,7 +617,7 @@
   try {
     await ensureSignedIn();
     if (earlyLogin) {
-      await progress({ status: 'held', message: 'Signed in. Go back to Rail Seat Helper to set up your booking.' });
+      await progress({ status: 'held', message: 'Signed in. Go back to RailPilot to set up your booking.' });
       await chrome.runtime.sendMessage({ type: 'earlyLoginDone' });
       return;
     }
@@ -627,7 +627,7 @@
     else await lookForSeats();
   } catch (error) {
     if (error instanceof Stopped) return;
-    console.error('[Rail Seat Helper]', error);
+    console.error('[RailPilot]', error);
     await stop(`Stopped by an error: ${error.message}`);
     await alertUser('Seat Helper stopped', 'Something went wrong. Carry on by hand.', 'short');
   }

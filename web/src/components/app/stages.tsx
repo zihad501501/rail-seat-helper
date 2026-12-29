@@ -1,6 +1,5 @@
 'use client';
 
-import { motion } from 'motion/react';
 import { CheckIcon } from '@phosphor-icons/react';
 import type { Run } from '@/engine/types';
 import { useT } from '@/i18n/context';
@@ -13,23 +12,20 @@ export function stageOf(run: Run): number {
   return run.status === 'armed' ? 1 : 0;
 }
 
-export function StageTracker({ run }: { run: Run }) {
+/** The run as five sections of line. A section fills once the run has left it, and the one it is in is lit. */
+export function StageTracker({ run, deep }: { run: Run; deep?: boolean }) {
   const { t } = useT();
   const at = stageOf(run);
   const live = run.status === 'armed' || run.status === 'watching';
-  const last = t.booking.stages.length - 1;
   return (
-    <ol className="relative grid grid-cols-5">
-      <span aria-hidden className="absolute top-[9px] right-[10%] left-[10%] h-1 overflow-hidden rounded-full bg-line">
-        <motion.span className="absolute inset-0 origin-left bg-link" initial={false} animate={{ scaleX: at / last }} transition={{ duration: 0.7, ease: [0.2, 0.8, 0.2, 1] }} />
-      </span>
+    <ol className="grid grid-cols-5 gap-1.5">
       {t.booking.stages.map((name, i) => (
-        <li key={name} aria-current={i === at ? 'step' : undefined} className="relative flex flex-col items-center gap-2 px-0.5 text-center">
-          <span className={cx('relative grid size-[22px] place-items-center rounded-full border-4 transition-colors duration-500', i < at ? 'border-link bg-link text-surface' : i === at ? 'border-link bg-board' : 'border-line bg-canvas')}>
-            {i < at && <CheckIcon size={11} weight="bold" aria-hidden />}
-            {i === at && live && <span aria-hidden className="absolute -inset-1 animate-ping rounded-full border-2 border-link opacity-50" />}
+        <li key={name} aria-current={i === at ? 'step' : undefined} className="min-w-0">
+          <span aria-hidden className={cx('relative block h-2 overflow-hidden rounded-[2px] transition-colors duration-500', i < at ? (deep ? 'bg-white' : 'bg-brand') : i === at ? 'bg-signal' : deep ? 'bg-deep-line' : 'bg-line')}>
+            {/* Says that it is still working. It claims no progress, because none is known. */}
+            {i === at && live && <i className="absolute inset-y-0 left-0 w-1/3 animate-[sweep_1.8s_linear_infinite] bg-white/60" />}
           </span>
-          <span className={cx('text-xs sm:text-sm', i === at ? 'font-semibold' : 'text-soft')}>{name}</span>
+          <span className={cx('mt-2 flex items-center gap-1 text-xs leading-snug sm:text-sm', i === at ? 'font-semibold' : deep ? 'text-deep-soft' : 'text-soft')}>{i < at && <CheckIcon size={13} weight="bold" aria-hidden className="shrink-0 max-sm:hidden" />}<span className="min-w-0 [overflow-wrap:anywhere]">{name}</span></span>
         </li>
       ))}
     </ol>

@@ -50,3 +50,5 @@ export function travelMinutes(from: string, to: string) {
   const m = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3));
   return (m(to) - m(from) + 1440) % 1440;
 }
+/** The timetable's name for a day, such as "Fri". */
+export const weekdayOf = (iso: string) => ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][new Date(`${iso}T00:00:00Z`).getUTCDay()];

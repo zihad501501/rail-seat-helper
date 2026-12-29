@@ -21,11 +21,12 @@ export function Countdown({ at, offset = 0, className, labels = true }: { at: nu
   const show = (n: number, wide: number) => { const s = String(n).padStart(wide, '0'); return locale === 'bn' ? bnDigits(s) : s; };
   const spoken = units.filter((u) => u !== 'seconds').map((u) => `${show(left[u], 1)} ${LABELS[locale][u][left[u] === 1 ? 0 : 1]}`).join(' ');
   return (
-    <div role="timer" aria-label={spoken} className={cx('flex font-semibold transition-opacity', now === null && 'opacity-0', className)}>
-      {units.map((u) => (
-        <span key={u} className="flex flex-col pr-[.42em] last:pr-0">
-          <Rolling text={show(left[u], u === 'days' ? 1 : 2)} />
-          {labels && <span aria-hidden className="text-xs font-normal tracking-normal opacity-75">{LABELS[locale][u][left[u] === 1 ? 0 : 1]}</span>}
+    <div role="timer" aria-label={spoken} className={cx('inline-flex items-start font-semibold transition-opacity', now === null && 'opacity-0', className)}>
+      {units.map((u, i) => (
+        <span key={u} className="flex items-start">
+          {i > 0 && <span aria-hidden className="figure px-[.14em] leading-[1.1] opacity-35">:</span>}
+          <span className="flex flex-col items-center"><Rolling text={show(left[u], u === 'days' ? 1 : 2)} />
+            {labels && <span aria-hidden className="mt-1 text-xs font-normal opacity-70">{LABELS[locale][u][left[u] === 1 ? 0 : 1]}</span>}</span>
         </span>
       ))}
     </div>

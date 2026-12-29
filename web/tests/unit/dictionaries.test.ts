@@ -19,7 +19,8 @@ describe('dictionaries', () => {
   });
   it('leave no English sentence in the Bangla', () => {
     // Bangla text may hold a name or a command, but it always has Bangla letters unless it is only a name.
-    const latinOnly = [...bangla].filter(([, text]) => !/[\u0980-\u09ff]/.test(text) && /[a-z]{2,} [a-z]{2,}/i.test(text));
+    // The credits list names of typefaces and icon sets.
+    const latinOnly = [...bangla].filter(([path, text]) => !/^credits\.items\.\d+\.name$/.test(path) && !/[\u0980-\u09ff]/.test(text) && /[a-z]{2,} [a-z]{2,}/i.test(text));
     expect(latinOnly).toEqual([]);
   });
 });

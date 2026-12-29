@@ -19,7 +19,6 @@ const csp = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
-  images: { formats: ['image/avif', 'image/webp'], qualities: [60, 75] },
   turbopack: { root: import.meta.dirname, rules: { '*.css': { loaders: ['@tailwindcss/turbopack'], as: '*.css' } } },
   experimental: { globalNotFound: true },
   async redirects() {

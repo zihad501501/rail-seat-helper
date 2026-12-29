@@ -53,7 +53,7 @@ from bdrailway_bot.utils.time import now_bd, to_bd
 
 console = Console()
 logger = get_logger(__name__)
-WINDOWS_APP = Path(__file__).resolve().parents[3] / "windows_app" / "RailSeatHelper.exe"
+WINDOWS_APP = Path(__file__).resolve().parents[3] / "windows_app" / "RailPilot.exe"
 
 
 class AppContext:
@@ -96,7 +96,9 @@ class AppContext:
 @click.option("--verbose", "-v", is_flag=True, help="Enable verbose logging")
 @click.pass_context
 def cli(ctx, mock, live_browser, live_engine, open_time, auto_continue, config_path, verbose):
-    """Bangladesh Railway Personal Booking Assistant.
+    """RailPilot. Your Journey. Your Control.
+
+    Railway journey and booking assistant for Bangladesh Railway. Unofficial.
 
     Use --live-browser for real visible browser booking up to payment,
     'bdrail desktop' for the Windows app, or --mock to simulate.
@@ -639,7 +641,7 @@ def agent(ctx, origins, port):
         provider.set_status_listener(runner.report)
 
     mode = "SIMULATION: seats are invented" if provider.is_simulation else "real browser"
-    console.print(f"[bold]Agent on http://127.0.0.1:{port}[/bold] ({mode})")
+    console.print(f"[bold]RailPilot agent on http://127.0.0.1:{port}[/bold] ({mode})")
     console.print(f"Allowed website: {', '.join(origins)}")
     console.print("Keep this window open. Press Ctrl+C to quit.")
     pairing = Pairing(
@@ -658,12 +660,15 @@ def agent(ctx, origins, port):
 
 @cli.command()
 def desktop():
-    """Open the Windows app, RailSeatHelper.exe."""
-    if not WINDOWS_APP.exists():
+    """Open the RailPilot Windows app."""
+    # Copies built before the new name are still called RailSeatHelper.exe.
+    names = (WINDOWS_APP, WINDOWS_APP.with_name("RailSeatHelper.exe"))
+    windows_app = next((path for path in names if path.exists()), None)
+    if windows_app is None:
         raise click.ClickException(
-            "RailSeatHelper.exe is not built. Run: python windows_app/build_windows_exe.py"
+            "RailPilot.exe is not built. Run: python windows_app/build_windows_exe.py"
         )
-    subprocess.Popen([str(WINDOWS_APP)])
+    subprocess.Popen([str(windows_app)])
 
 
 if __name__ == "__main__":

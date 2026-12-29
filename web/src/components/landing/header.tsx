@@ -9,28 +9,26 @@ import { Dialog } from '../ui/dialog';
 import { Logo } from '../ui/logo';
 import { LanguageSwitch, ThemeButton } from '../shell/controls';
 
+export const WRAP = 'mx-auto w-full max-w-[84rem] px-4 sm:px-8';
+
 export function SiteHeader() {
   const { t, href } = useT();
   const [open, setOpen] = useState(false);
   const links = [['#how', t.landing.navHow], ['#seats', t.landing.navSeats], ['#safety', t.landing.navSafety], ['#get', t.landing.navGet]];
   return (
-    <header className="on-coach relative z-20 bg-coach text-coach-ink">
-      <div className="mx-auto flex h-18 max-w-7xl items-center gap-2 px-4 sm:px-8">
-        <Link href={href('')} className="mr-auto flex min-h-11 items-center xl:mr-10"><Logo name={t.brand} className="[&>span]:max-[400px]:sr-only" /></Link>
-        <nav aria-label={t.nav.main} className="mr-auto hidden gap-1 text-sm xl:flex">
-          {links.map(([to, name]) => <Link key={to} href={href(to)} className="rounded-control px-3.5 py-2.5 text-coach-ink/85 transition-colors hover:bg-white/10 hover:text-coach-ink">{name}</Link>)}
-        </nav>
-        <LanguageSwitch onCoach />
-        <ThemeButton className="hover:bg-white/10" />
-        <ButtonLink href={href('/app')} look="board" className="ml-1 max-sm:hidden">{t.landing.open}</ButtonLink>
-        <IconButton label={t.common.menu} aria-haspopup="dialog" onClick={() => setOpen(true)} className="hover:bg-white/10 xl:hidden"><ListIcon size={22} /></IconButton>
+    <header className="sticky top-0 z-30 border-b bg-surface">
+      <div className={`${WRAP} flex h-15 items-center gap-1`}>
+        <Link href={href('')} className="mr-6 flex min-h-11 items-center"><Logo name={t.brand} hideName="max-[360px]:sr-only" /></Link>
+        <nav aria-label={t.nav.main} className="mr-auto hidden text-sm lg:flex">{links.map(([to, name]) => <Link key={to} href={href(to)} className="px-3 py-2.5 text-soft transition-colors hover:text-ink">{name}</Link>)}</nav>
+        <LanguageSwitch className="max-lg:ml-auto" />
+        <ThemeButton />
+        <ButtonLink href={href('/app')} className="ml-2 max-sm:hidden">{t.landing.open}</ButtonLink>
+        <IconButton label={t.common.menu} aria-haspopup="dialog" onClick={() => setOpen(true)} className="lg:hidden"><ListIcon size={20} /></IconButton>
       </div>
-      <div className="text-ink">
-        <Dialog open={open} onClose={() => setOpen(false)} title={t.common.menu}>
-          <ul className="-mx-3 mb-5 text-lg font-medium">{links.map(([to, name]) => <li key={to}><Link href={href(to)} onClick={() => setOpen(false)} className="flex min-h-13 items-center rounded-control px-3 hover:bg-sunken">{name}</Link></li>)}</ul>
-          <ButtonLink href={href('/app')} size="lg" className="w-full">{t.landing.open}</ButtonLink>
-        </Dialog>
-      </div>
+      <Dialog open={open} onClose={() => setOpen(false)} title={t.common.menu}>
+        <ul className="mb-5 divide-y">{links.map(([to, name]) => <li key={to}><Link href={href(to)} onClick={() => setOpen(false)} className="flex min-h-13 items-center text-lg font-medium">{name}</Link></li>)}</ul>
+        <ButtonLink href={href('/app')} size="lg" className="w-full">{t.landing.open}</ButtonLink>
+      </Dialog>
     </header>
   );
 }

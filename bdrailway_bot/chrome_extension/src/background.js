@@ -202,7 +202,7 @@ async function endJob({ job: name, ok, message }) {
   if (!tab) return;
   await chrome.tabs.remove(tab.id);
   // The person was sent to that tab to sign in, which closed the popup.
-  if (tab.active && ok) await alertUser({ title: 'Ready', text: 'Open Rail Seat Helper to see what I found.' });
+  if (tab.active && ok) await alertUser({ title: 'Ready', text: 'Open RailPilot to see what I found.' });
 }
 
 // ---------- Learning when tickets open ----------
